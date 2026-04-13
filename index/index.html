@@ -1,0 +1,1808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>任洪陆 (小鹿) - 个人数字档案 | CYBER_RESUME</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-dark: #070A0F;
+            --neon-green: #00FFAA;
+            --neon-cyan: #00E5FF;
+            --deep-blue: #0044FF;
+            --text-main: #E0F2FE;
+            --text-muted: #8BA3B6;
+            --glass-bg: rgba(7, 10, 15, 0.7);
+            --glass-border: rgba(0, 255, 170, 0.25);
+            --glitch-red: #ff003c;
+            --glitch-blue: #00e5ff;
+            --matrix-green: #39FF14;
+            /* Section 3 Specific */
+            --magenta-infect: #FF00FF;
+            --cyan-infect: #00FFFF;
+            --lime-body: #39FF14;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg-dark); color: var(--text-main);
+            overflow-x: hidden; scrollbar-width: none;
+        }
+        body::-webkit-scrollbar { display: none; }
+
+        #bg-canvas { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; }
+        main { position: relative; z-index: 1; }
+        
+        .section {
+            height: 100vh; width: 100vw; display: flex; align-items: center; justify-content: center;
+            padding: 4rem 2rem; position: relative;
+        }
+        
+        #portfolio {
+            padding-top: 8rem;
+        }
+        
+        .container { max-width: 1200px; width: 100%; margin: 0 auto; position: relative; z-index: 2; }
+
+        .section-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(180deg, rgba(7,10,15,0) 0%, rgba(7,10,15,0.7) 30%, rgba(0,10,30,0.9) 80%, rgba(7,10,15,0.2) 100%);
+            z-index: 0; pointer-events: none;
+        }
+
+        /* --- HERO SECTION --- */
+        #hero .hero-layout { display: flex; gap: 4rem; align-items: center; justify-content: space-between; width: 100%; }
+        .hero-left { flex: 0 0 420px; display: flex; justify-content: center; align-items: center; position: relative; }
+        .hex-frame { width: 420px; height: 420px; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); background: rgba(0, 255, 170, 0.25); padding: 4px; position: relative; box-shadow: 0 0 40px rgba(0, 255, 170, 0.2); }
+        .hex-inner { width: 100%; height: 100%; clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%); background-color: var(--bg-dark); position: relative; overflow: hidden; }
+        .hex-inner img { width: 100%; height: 100%; object-fit: cover; }
+        .scanline { position: absolute; top: 0; left: 0; width: 100%; height: 20px; background: linear-gradient(to bottom, transparent, rgba(0, 255, 170, 0.8), transparent); opacity: 0.6; animation: scan 3s linear infinite; pointer-events: none; }
+        @keyframes scan { 0% { top: -20px; } 100% { top: 100%; } }
+
+        .hero-right { flex: 1; z-index: 10; }
+        .hud-panel { background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--glass-border); padding: 3rem; border-radius: 8px; position: relative; box-shadow: inset 0 0 30px rgba(0, 255, 170, 0.05), 0 20px 50px rgba(0,0,0,0.8); }
+        .hud-panel::before, .hud-panel::after { content: ''; position: absolute; width: 25px; height: 25px; border-color: var(--neon-green); border-style: solid; }
+        .hud-panel::before { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+        .hud-panel::after { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+        .sys-status { font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; color: var(--neon-green); letter-spacing: 2px; margin-bottom: 1rem; display: flex; align-items: center; gap: 10px; }
+        .sys-status::before { content: ''; width: 8px; height: 8px; background: var(--neon-green); border-radius: 50%; box-shadow: 0 0 10px var(--neon-green); animation: pulse 1.5s infinite; }
+        @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.3; } 100% { opacity: 1; } }
+
+        .name-wrapper { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.5rem; position: relative; }
+        .name-header { font-family: 'Space Grotesk', sans-serif; font-size: 4.5rem; font-weight: 700; color: #fff; text-shadow: 0 0 15px rgba(0, 255, 170, 0.4); margin: 0; white-space: nowrap; }
+        
+        /* 液态能量效果 */
+        .liquid-name { position: relative; display: inline-block; cursor: pointer; }
+        .liquid-char { position: relative; display: inline-block; transition: all 0.3s ease; }
+        .liquid-name:hover .liquid-char {
+            animation: liquidWave 0.6s ease-in-out;
+        }
+        
+        @keyframes liquidWave {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-5px) rotate(1deg); }
+            50% { transform: translateY(5px) rotate(-1deg); }
+            75% { transform: translateY(-3px) rotate(0.5deg); }
+        }
+        
+        .liquid-name::before {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            color: var(--deep-blue);
+            z-index: -1;
+            filter: blur(8px);
+            opacity: 0.7;
+            animation: liquidFlow 3s ease-in-out infinite;
+        }
+        
+        .liquid-name::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            color: var(--neon-green);
+            z-index: -2;
+            filter: blur(12px);
+            opacity: 0.5;
+            animation: liquidFlow 4s ease-in-out infinite reverse;
+        }
+        
+        @keyframes liquidFlow {
+            0%, 100% { transform: translateY(0) translateX(0); }
+            25% { transform: translateY(-2px) translateX(1px); }
+            50% { transform: translateY(2px) translateX(-1px); }
+            75% { transform: translateY(-1px) translateX(2px); }
+        }
+        
+        /* 鼠标交互效果 */
+        .liquid-name:hover {
+            animation: rgbShift 0.5s ease-in-out;
+        }
+        
+        @keyframes rgbShift {
+            0%, 100% { color: #fff; text-shadow: 0 0 15px rgba(0, 255, 170, 0.4); }
+            25% { color: var(--magenta-infect); text-shadow: 0 0 20px var(--magenta-infect); }
+            50% { color: var(--cyan-infect); text-shadow: 0 0 20px var(--cyan-infect); }
+            75% { color: var(--magenta-infect); text-shadow: 0 0 20px var(--magenta-infect); }
+        }
+        
+        /* 神经纤维效果 */
+        .neuro-fiber {
+            position: absolute;
+            background: linear-gradient(90deg, transparent, var(--neon-green), transparent);
+            height: 1px;
+            pointer-events: none;
+            z-index: 100;
+            animation: neuroPulse 1s ease-in-out;
+        }
+        
+        @keyframes neuroPulse {
+            0% { opacity: 0; transform: scaleX(0); }
+            50% { opacity: 1; transform: scaleX(1); }
+            100% { opacity: 0; transform: scaleX(0); }
+        }
+        
+        #mini-fawn-container { width: 140px; height: 140px; cursor: crosshair; position: relative; margin-top: -10px; z-index: 20; }
+        .nickname { font-size: 2rem; color: var(--neon-cyan); font-weight: 400; opacity: 0.9; text-shadow: 0 0 5px rgba(0, 229, 255, 0.5); font-family: 'Inter', sans-serif; letter-spacing: 2px; margin: 0; }
+        .typing-container { font-size: 1.2rem; color: var(--text-main); height: 2rem; margin-bottom: 2.5rem; font-family: 'Space Grotesk', sans-serif; }
+        .cursor { display: inline-block; width: 8px; height: 1.2rem; background-color: var(--neon-green); vertical-align: middle; animation: blink 1s step-end infinite; margin-left: 4px; }
+        @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+        .contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; }
+        .contact-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(0, 255, 170, 0.05); border: 1px solid rgba(0, 255, 170, 0.15); border-radius: 4px; cursor: pointer; transition: all 0.3s; font-size: 0.9rem; color: var(--text-muted); }
+        .contact-item i { color: var(--neon-green); font-size: 1.2rem; transition: color 0.3s; }
+        .contact-item:hover { background: rgba(0, 229, 255, 0.15); border-color: var(--neon-cyan); color: #fff; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0, 229, 255, 0.2); }
+
+        /* Toast notification */
+        #toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 255, 170, 0.9);
+            color: #000;
+            padding: 12px 24px;
+            border-radius: 4px;
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 255, 170, 0.3);
+            opacity: 0;
+            transform: translateX(100%);
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        #toast.show {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        /* --- GLITCH TITLE DESIGN --- */
+        .title-wrapper { margin-bottom: 2rem; position: relative; display: inline-block; text-align: center; width: 100%; z-index: 10;}
+        .glitch-title { position: relative; font-family: 'PingFang SC', 'Microsoft YaHei', 'Space Grotesk', sans-serif; font-size: 4.5rem; font-weight: 900; letter-spacing: 0.25em; color: transparent; -webkit-text-stroke: 2px var(--neon-green); display: inline-block; }
+        .glitch-base { visibility: hidden; display: block; }
+        .glitch-layer { position: absolute; top: 0; left: 0; width: 100%; height: 100%; color: transparent; -webkit-text-stroke: 2px var(--neon-green); transition: transform 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94), text-shadow 0.2s ease; }
+        .layer-1 { clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%); }
+        .layer-2 { clip-path: polygon(0 50%, 100% 50%, 100% 100%, 0 100%); }
+        .glitch-layer::after { content: attr(data-text); position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0, 255, 170, 0.3) 4px, rgba(0, 255, 170, 0.3) 5px); -webkit-background-clip: text; -webkit-text-fill-color: transparent; pointer-events: none; }
+        .laser-sweep { position: absolute; top: 50%; left: 10%; width: 80%; height: 4px; background: #fff; box-shadow: 0 0 20px 5px var(--neon-cyan), 0 0 40px 10px var(--neon-green); transform: scaleX(0); transform-origin: left; z-index: 5; mix-blend-mode: screen; }
+        .title-wrapper:hover .layer-1 { transform: translate(-4px, -2px); text-shadow: 3px 0 var(--glitch-red); }
+        .title-wrapper:hover .layer-2 { transform: translate(4px, 2px); text-shadow: -3px 0 var(--glitch-blue); }
+
+        /* --- DEER HEAD SVG TOTEM --- */
+        #hologram-totem { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 100%; max-width: 900px; height: 100%; max-height: 900px; z-index: 1; pointer-events: none; opacity: 0.2; }
+        .totem-line { fill: none; stroke: var(--neon-green); stroke-width: 2px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 6 12; animation: scan-dash 15s linear infinite; }
+        @keyframes scan-dash { to { stroke-dashoffset: 1000; } }
+        .totem-zone { opacity: 0.15; filter: drop-shadow(0 0 2px var(--neon-green)); }
+        #totem-base { opacity: 0.2; }
+
+        /* --- RING & PANELS (SECTION 2) --- */
+        #ring-canvas-container { width: 100%; height: 65vh; position: relative; display: flex; justify-content: center; align-items: center; z-index: 5; }
+        #ring-webgl { position: absolute; top: 0; left: 0; width: 100%; height: 100%; cursor: grab; z-index: 10; }
+        #ring-webgl:active { cursor: grabbing; }
+
+        #hologram-panel {
+            position: absolute; z-index: 30; width: 90%; max-width: 800px; max-height: 90%; background: rgba(0, 15, 5, 0.85); border: 1px solid var(--matrix-green); box-shadow: 0 0 30px rgba(57, 255, 20, 0.3), inset 0 0 20px rgba(57, 255, 20, 0.2); padding: 2.5rem; display: none; opacity: 0; flex-direction: column; gap: 1.5rem; font-family: 'Courier New', Courier, monospace; color: var(--matrix-green); backdrop-filter: blur(10px);
+        }
+        #hologram-panel::before { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(57, 255, 20, 0.1) 3px, rgba(57, 255, 20, 0.1) 4px); pointer-events: none; z-index: 0; }
+        .holo-close-btn { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; color: var(--matrix-green); background: none; border: none; cursor: pointer; text-shadow: 0 0 8px var(--matrix-green); z-index: 10; }
+        .holo-close-btn:hover { color: #fff; text-shadow: 0 0 15px #fff; }
+        .holo-header { display: flex; align-items: center; gap: 1.5rem; position: relative; z-index: 1; border-bottom: 1px dashed var(--matrix-green); padding-bottom: 1rem; }
+        .holo-logo-container { width: 70px; height: 70px; border: 1px solid var(--matrix-green); border-radius: 8px; display: flex; justify-content: center; align-items: center; background: rgba(255, 255, 255, 0.95); overflow: hidden; box-shadow: 0 0 15px rgba(57, 255, 20, 0.4); padding: 5px; }
+        .holo-logo-container img { width: 100%; height: 100%; object-fit: contain; }
+        .holo-fallback { font-size: 1.5rem; font-weight: bold; color: #000; }
+        .holo-title-group h3 { font-size: 1.8rem; text-shadow: 0 0 10px var(--matrix-green); margin-bottom: 0.3rem; letter-spacing: 1px; }
+        .holo-title-group p { font-size: 1rem; opacity: 0.8; }
+        .holo-content { position: relative; z-index: 1; font-size: 1.05rem; line-height: 1.8; overflow-y: auto; padding-right: 10px; max-height: 40vh; }
+        .holo-content::-webkit-scrollbar { width: 4px; }
+        .holo-content::-webkit-scrollbar-thumb { background: var(--matrix-green); }
+        .holo-content ul { list-style: none; }
+        .holo-content ul li { position: relative; padding-left: 20px; margin-bottom: 1rem; text-shadow: 0 0 2px rgba(57,255,20,0.5); }
+        .holo-content ul li::before { content: '>>'; position: absolute; left: 0; color: #fff; text-shadow: 0 0 5px #fff; }
+
+        /* --- SECTION 3: PROJECT EXPERIENCE (NEON POLLUTION & GLITCH) --- */
+        #experience-project .container { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
+        #pollution-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; opacity: 0.8; }
+        
+        .glitch-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 2.5rem; width: 100%; max-width: 1050px; margin: 0 auto; z-index: 5; position: relative; }
+
+        .glitch-card {
+            position: relative; background-color: rgba(5, 10, 15, 0.85); 
+            background-image: linear-gradient(135deg, rgba(0, 229, 255, 0.15) 0%, rgba(138, 43, 226, 0.08) 35%, rgba(255, 191, 0, 0.04) 65%, rgba(57, 255, 20, 0.1) 100%);
+            background-size: 200% 200%; animation: iridescent-coating 8s ease-in-out infinite alternate;
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 2.5rem; cursor: pointer; overflow: hidden; font-family: 'Space Grotesk', sans-serif; color: var(--lime-body);
+            box-shadow: -2px 0 0 var(--magenta-infect), 2px 0 0 var(--cyan-infect), 0 10px 30px rgba(0,0,0,0.8), inset 0 0 15px rgba(255,255,255,0.03);
+            transition: transform 0.2s, filter 0.2s;
+        }
+        @keyframes iridescent-coating { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+
+        .glitch-card::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 170, 0.05) 3px, rgba(0, 255, 170, 0.05) 4px); pointer-events: none; z-index: -1;
+        }
+        .glitch-card::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle 150px at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(0, 229, 255, 0.5) 0%, rgba(57, 255, 20, 0.3) 30%, rgba(138, 43, 226, 0.2) 60%, transparent 80%);
+            opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: -1; mix-blend-mode: screen;
+        }
+
+        .cyber-corners { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5; border: 1px solid rgba(0, 255, 255, 0.1); }
+        .cyber-corners::before, .cyber-corners::after { content: ''; position: absolute; width: 30px; height: 30px; border-color: var(--neon-cyan); border-style: solid; opacity: 0.6; transition: all 0.3s; }
+        .cyber-corners::before { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+        .cyber-corners::after { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+        
+        .cyber-accents { position: absolute; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5; }
+        .cyber-accents::before { content: ''; position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-color: var(--neon-green); border-style: solid; border-width: 2px 2px 0 0; opacity: 0.4; transition: all 0.3s; }
+        .cyber-accents::after { content: ''; position: absolute; bottom: 10px; left: 10px; width: 30px; height: 30px; border-color: var(--neon-green); border-style: solid; border-width: 0 0 2px 2px; opacity: 0.4; transition: all 0.3s; }
+        
+        .cyber-tab { position: absolute; top: 0; right: 25px; background: rgba(0, 255, 255, 0.2); color: var(--neon-cyan); font-size: 10px; padding: 2px 10px; font-family: monospace; border-bottom-left-radius: 4px; border-bottom-right-radius: 4px; z-index: 5; }
+
+        .glitch-card:hover { transform: scale(1.03); animation: border-jitter 0.2s infinite, iridescent-coating 8s ease-in-out infinite alternate; }
+        .glitch-card:hover::after { opacity: 1; }
+        .glitch-card:hover .cyber-corners::before, .glitch-card:hover .cyber-corners::after, .glitch-card:hover .cyber-accents::before, .glitch-card:hover .cyber-accents::after { width: 50px; height: 50px; border-color: var(--magenta-infect); opacity: 1; }
+
+        .glitch-card-content { position: relative; z-index: 2; pointer-events: none; }
+        .glitch-card-title { color: transparent; -webkit-text-stroke: 1px rgba(0, 229, 255, 0.8); font-size: 1.3rem; margin-bottom: 0.8rem; text-transform: uppercase; text-shadow: -1px 0 1px rgba(255, 0, 60, 0.4), 1px 0 1px rgba(0, 229, 255, 0.4), 0 2px 4px rgba(0,0,0,0.8); transition: text-shadow 0.3s ease, -webkit-text-stroke 0.3s ease; }
+        .glitch-card:hover .glitch-card-title { -webkit-text-stroke: 1px rgba(0, 255, 170, 1); text-shadow: -3px 0 3px rgba(255, 0, 60, 0.8), 3px 0 3px rgba(0, 229, 255, 0.8), 0 0 15px rgba(0, 255, 170, 0.6); }
+        .glitch-card-meta { font-size: 0.9rem; margin-bottom: 1.2rem; color: #8BA3B6; border-bottom: 1px solid rgba(0,229,255,0.2); padding-bottom: 0.5rem; text-shadow: 0 1px 2px rgba(0,0,0,0.8); transition: color 0.3s; font-family: monospace; }
+        .glitch-card:hover .glitch-card-meta { color: #00E5FF; }
+        .glitch-card-desc { font-size: 0.95rem; line-height: 1.7; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; text-overflow: ellipsis; color: rgba(224, 242, 254, 0.8); text-shadow: 0 1px 2px rgba(0,0,0,0.9); font-family: 'Inter', sans-serif; }
+
+        @keyframes border-jitter {
+            0% { box-shadow: -3px 0 0 var(--magenta-infect), 2px 0 0 var(--cyan-infect), 0 10px 30px rgba(0,0,0,0.8), inset 0 0 15px rgba(255,255,255,0.03); }
+            50% { box-shadow: 2px 0 0 var(--magenta-infect), -4px 0 0 var(--cyan-infect), 0 10px 30px rgba(0,0,0,0.8), inset 0 0 15px rgba(255,255,255,0.03); filter: blur(0.5px); }
+            100% { box-shadow: -1px 0 0 var(--magenta-infect), 3px 0 0 var(--cyan-infect), 0 10px 30px rgba(0,0,0,0.8), inset 0 0 15px rgba(255,255,255,0.03); filter: blur(0px); }
+        }
+
+        .tear-layer { position: fixed; z-index: 100; pointer-events: none; display: none; }
+        .tear-red { mix-blend-mode: screen; filter: drop-shadow(4px 0 0 #FF0000); opacity: 0.8; }
+        .tear-blue { mix-blend-mode: screen; filter: drop-shadow(-4px 0 0 #0000FF); opacity: 0.8; }
+        .tear-base { filter: drop-shadow(0 0 10px #00FFAA); opacity: 0.5;}
+
+        #glitch-detail-panel { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 90%; max-width: 850px; background: rgba(5, 10, 15, 0.95); padding: 3rem; display: none; z-index: 110; flex-direction: column; gap: 1.5rem; border: 2px solid transparent; box-shadow: 0 0 40px rgba(255, 0, 255, 0.4), inset 0 0 20px rgba(0, 255, 255, 0.2); color: var(--lime-body); font-family: monospace; border-image: linear-gradient(45deg, var(--magenta-infect), var(--cyan-infect)) 1; }
+        #glitch-detail-panel::before { content: 'SIGNAL INSTABILITY'; position: absolute; top: -15px; right: 20px; background: var(--magenta-infect); color: #000; padding: 2px 10px; font-weight: bold; letter-spacing: 2px; animation: text-flicker 2s infinite; }
+        #glitch-detail-panel::after { content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255, 0, 255, 0.05) 3px, rgba(255, 0, 255, 0.05) 4px); pointer-events: none; z-index: -1; }
+        .glitch-close-btn { position: absolute; top: 15px; left: 20px; font-size: 1.5rem; color: var(--cyan-infect); background: none; border: none; cursor: pointer; text-shadow: 0 0 5px var(--cyan-infect); }
+        .glitch-close-btn:hover { color: var(--magenta-infect); }
+        .glitch-panel-title { color: var(--cyan-infect); font-size: 1.8rem; border-bottom: 1px solid var(--magenta-infect); padding-bottom: 10px;}
+        .glitch-panel-meta { font-size: 1rem; color: #fff; margin-bottom: 1rem;}
+        .glitch-panel-content { font-size: 1.05rem; line-height: 1.8; max-height: 50vh; overflow-y: auto; padding-right: 15px; }
+        .glitch-panel-content::-webkit-scrollbar { width: 4px; }
+        .glitch-panel-content::-webkit-scrollbar-thumb { background: var(--magenta-infect); }
+        .glitch-panel-content ul { list-style: none; }
+        .glitch-panel-content ul li { position: relative; padding-left: 20px; margin-bottom: 1.2rem; }
+        .glitch-panel-content ul li::before { content: '>'; position: absolute; left: 0; color: var(--magenta-infect); }
+        .glitch-panel-content strong { color: var(--cyan-infect); }
+
+        @keyframes text-flicker { 0% { opacity: 1; } 5% { opacity: 0; } 10% { opacity: 1; } 15% { opacity: 0.5; } 20% { opacity: 1; } 100% { opacity: 1; } }
+
+        #magenta-flash { position: fixed; top:0; left:0; width: 100vw; height: 100vh; background: var(--magenta-infect); z-index: 105; display: none; opacity: 0; pointer-events: none; mix-blend-mode: screen; }
+
+        /* --- SECTION 4: PORTFOLIO (CARTRIDGE CONSOLE - FIXED CSS) --- */
+        #portfolio .container {
+            display: flex; flex-direction: column; justify-content: center; height: 100%; position: relative;
+        }
+
+        .console-wrapper {
+            display: flex; gap: 4rem; align-items: stretch; width: 100%; max-width: 1400px;
+            margin: 0 auto;
+            perspective: 1500px; /* 3D perspective to the container */
+            position: relative; /* Fixed for internal absolute panel */
+        }
+
+        /* Console Screen & Reader */
+        .playback-console {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            padding: 2rem;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            transform: none;
+            z-index: 10;
+            max-height: 85vh; /* Prevent overflowing screen */
+        }
+        
+        /* Energy magnetic levitation columns */
+        .energy-column {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: linear-gradient(to bottom, transparent, var(--neon-cyan), transparent);
+            box-shadow: 0 0 15px var(--neon-cyan);
+            animation: pulse 2s infinite;
+            z-index: 1;
+        }
+        
+        .energy-column.left {
+            left: -20px;
+        }
+        
+        .energy-column.right {
+            right: -20px;
+        }
+
+        /* Console screen with 3D tilt effect */
+        .console-screen-wrapper {
+            position: relative;
+            width: 100%;
+            max-width: 1400px;
+            aspect-ratio: 16/9;
+            background: rgba(0, 10, 30, 0.8);
+            border: 1px solid var(--neon-cyan);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 40px rgba(0, 229, 255, 0.3);
+            transform-style: preserve-3d;
+            transition: transform 0.1s ease-out;
+            z-index: 2;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Deep sea ripple effect */
+        .console-screen-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), 
+                rgba(0, 229, 255, 0.1) 0%, 
+                rgba(0, 138, 200, 0.05) 30%, 
+                transparent 60%);
+            animation: ripple 3s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .console-screen-wrapper::after {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0, 255, 170, 0.1) 3px, rgba(0, 255, 170, 0.1) 4px);
+            pointer-events: none; z-index: 5;
+        }
+
+        /* Energy beam animation */
+        .energy-beam {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(to right, transparent, var(--neon-green), transparent);
+            box-shadow: 0 0 20px var(--neon-green);
+            animation: energyBeam 1s ease-out;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        @keyframes ripple {
+            0% {
+                transform: scale(0.8);
+                opacity: 0.3;
+            }
+            50% {
+                transform: scale(1.2);
+                opacity: 0.1;
+            }
+            100% {
+                transform: scale(0.8);
+                opacity: 0.3;
+            }
+        }
+
+        @keyframes energyBeam {
+            0% {
+                top: 100%;
+                opacity: 1;
+            }
+            100% {
+                top: -10%;
+                opacity: 0;
+            }
+        }
+
+        .screen-content {
+            width: 100%; height: 100%; object-fit: contain; /* Fixed: contains cover cleanly */
+            position: relative; z-index: 1; display: none;
+        }
+
+        .screen-idle {
+            color: var(--neon-cyan); font-family: monospace; font-size: 1.5rem; text-shadow: 0 0 10px var(--neon-cyan);
+            display: flex; flex-direction: column; align-items: center; gap: 1rem; z-index: 2; text-align: center;
+        }
+        .screen-idle i { font-size: 3rem; animation: pulse 2s infinite; }
+        .blink-cursor { animation: blink 1s infinite; }
+
+        /* FIXED: Controls and UI */
+        .console-controls {
+            display: flex; justify-content: center; gap: 1rem; margin-top: 1rem; margin-bottom: -1rem;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 10;
+        }
+        .console-controls.active { opacity: 1; pointer-events: all; }
+        
+        .console-btn {
+            background: rgba(0, 229, 255, 0.05); border: 1px solid var(--neon-cyan); color: var(--neon-cyan);
+            padding: 8px 16px; font-family: 'Space Grotesk', sans-serif; font-size: 0.9rem; cursor: pointer;
+            border-radius: 4px; transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px;
+        }
+        .console-btn:hover { background: var(--neon-cyan); color: #000; box-shadow: 0 0 15px rgba(0, 229, 255, 0.4); }
+
+        .console-slot-area {
+            height: 80px; margin-top: 2rem; border-top: 1px dashed rgba(0,255,170,0.3);
+            display: flex; justify-content: space-between; align-items: center; position: relative;
+        }
+
+        .cartridge-slot {
+            width: 200px; height: 30px; background: #000; border: 1px solid #333; border-radius: 4px;
+            box-shadow: inset 0 5px 10px rgba(0,0,0,0.9); position: relative; overflow: hidden; cursor: pointer;
+        }
+        .cartridge-slot::before {
+            content: ''; position: absolute; bottom: 0; left: 10%; width: 80%; height: 2px; background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .eject-btn {
+            background: #ff003c; border: 1px solid #ff003c; color: #fff;
+            padding: 8px 20px; font-family: 'Space Grotesk', sans-serif; font-weight: bold; letter-spacing: 1px;
+            cursor: pointer; border-radius: 4px; transition: all 0.3s; opacity: 0.5; pointer-events: none;
+        }
+        .eject-btn.active { opacity: 1; pointer-events: all; box-shadow: 0 0 15px rgba(255,0,60,0.5); }
+        .eject-btn.active:hover { background: #cc0030; color: #fff; }
+
+        /* Cartridge Dock (Ammo Belt) */
+        .cartridge-dock {
+            flex: 0 0 320px; display: flex; flex-direction: column; gap: 1.2rem;
+            transform: rotateY(15deg); /* Angle towards center */
+            justify-content: center;
+        }
+
+        .cartridge {
+            background: rgba(15, 20, 25, 0.6); backdrop-filter: blur(5px);
+            border: 1px solid rgba(0, 229, 255, 0.4); border-radius: 6px;
+            height: 75px; display: flex; align-items: center; padding: 10px; cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5), inset 0 0 10px rgba(0,229,255,0.1);
+            position: relative; transition: transform 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94), border-color 0.3s, box-shadow 0.3s;
+            /* Internal traces */
+            background-image: linear-gradient(90deg, transparent 95%, rgba(0,255,170,0.1) 95%), linear-gradient(0deg, transparent 95%, rgba(0,255,170,0.1) 95%);
+            background-size: 15px 15px;
+            z-index: 1000;
+        }
+
+        .cartridge:hover {
+            transform: translateX(-15px) scale(1.02); border-color: var(--neon-green);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.6), inset 0 0 15px rgba(0,255,170,0.2), -5px 0 10px rgba(0,255,170,0.3);
+        }
+
+        .cartridge-led {
+            width: 8px; height: 8px; border-radius: 50%; background: #333; margin-right: 15px; flex-shrink: 0;
+            transition: background 0.3s, box-shadow 0.3s;
+        }
+        .cartridge:hover .cartridge-led { background: var(--neon-cyan); box-shadow: 0 0 8px var(--neon-cyan); }
+        .cartridge.playing .cartridge-led { background: var(--neon-green); box-shadow: 0 0 10px var(--neon-green); animation: pulse 1s infinite; }
+
+        .cartridge-cover {
+            width: 55px; height: 55px; border-radius: 4px; object-fit: cover; border: 1px solid rgba(255,255,255,0.2);
+            margin-right: 15px; flex-shrink: 0; background: #000;
+        }
+
+        .cartridge-info { flex: 1; overflow: hidden; pointer-events: none;}
+        .cartridge-title { color: #fff; font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-family: 'Space Grotesk', sans-serif; }
+        .cartridge-type { color: var(--text-muted); font-size: 0.75rem; font-family: monospace; margin-top: 4px; }
+
+        /* FIXED: Holographic Text Panel (Slides INWARD to prevent overflow bugs) */
+        .holo-ext-panel {
+            position: absolute; top: 0; right: 0; width: 55%; height: 100%;
+            background: rgba(5, 15, 10, 0.95); /* Deep solid glass */
+            border-left: 2px solid var(--neon-green);
+            box-shadow: -20px 0 40px rgba(0,0,0,0.8), inset 0 0 20px rgba(0,255,170,0.1);
+            padding: 2rem; display: flex; flex-direction: column; gap: 1rem;
+            transform: translateX(100%); /* Hidden inside overflow container */
+            opacity: 0; transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94), opacity 0.5s;
+            z-index: 4; /* Below scanlines, above image */
+            color: var(--lime-body); font-family: monospace; font-size: 0.9rem; line-height: 1.6;
+            overflow-y: auto;
+        }
+        .holo-ext-panel::-webkit-scrollbar { width: 4px; }
+        .holo-ext-panel::-webkit-scrollbar-thumb { background: var(--neon-green); }
+        .holo-ext-panel.active { transform: translateX(0); opacity: 1; pointer-events: all; }
+        .holo-ext-panel h4 { color: var(--neon-cyan); font-size: 1.1rem; border-bottom: 1px dashed var(--neon-green); padding-bottom: 10px; margin-bottom: 10px;}
+        
+        /* Format embedded list items in desc */
+        .holo-ext-panel ul { padding-left: 15px; margin: 10px 0; list-style: square; color: #fff;}
+        .holo-ext-panel strong { color: var(--neon-cyan); display: inline-block; margin-top: 8px;}
+
+        /* Image wipe effect class */
+        .scan-wipe { animation: scanWipe 0.5s ease-out forwards; }
+        @keyframes scanWipe { 0% { clip-path: polygon(0 0, 100% 0, 100% 0, 0 0); filter: brightness(2) contrast(1.5); } 100% { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%); filter: brightness(1) contrast(1); } }
+
+        @media (max-width: 968px) {
+            .console-wrapper { flex-direction: column-reverse; perspective: none; gap: 2rem;}
+            .playback-console, .cartridge-dock { transform: none; }
+            .cartridge-dock { flex-direction: row; flex-wrap: wrap; justify-content: center;}
+            .cartridge { width: calc(50% - 0.75rem); }
+            /* Adjust internal panel for mobile */
+            .holo-ext-panel { width: 100%; transform: translateY(100%); border-left: none; border-top: 2px solid var(--neon-green); }
+            .holo-ext-panel.active { transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bg-canvas"></div>
+
+    <main id="main-scroll">
+        <section class="section" id="hero">
+            <div class="container hero-layout">
+                <div class="hero-left">
+                    <div class="hex-frame">
+                        <div class="hex-inner">
+                            <img src="profile.jpg" alt="Profile" onerror="this.src='https://images.unsplash.com/photo-1526374965328-7f61d4dc18c5?q=80&w=800&auto=format&fit=crop'">
+                            <div class="scanline"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="hero-right">
+                    <div class="hud-panel">
+                        <div class="sys-status">南昌大学 · 老年医学与健康 · 大一</div>
+                        <div class="name-wrapper">
+                            <h1 class="name-header liquid-name" data-text="任洪陆">
+                                <span class="liquid-char">任</span>
+                                <span class="liquid-char">洪</span>
+                                <span class="liquid-char">陆</span>
+                            </h1>
+                            <span class="nickname">/ 小鹿 (Fawn)</span>
+                            <div id="mini-fawn-container"></div>
+                        </div>
+                        <div class="typing-container"><span id="typed-text"></span><span class="cursor"></span></div>
+                        <div class="contact-grid">
+                            <div class="contact-item" data-copy="15226703234"><i class="fas fa-phone-terminal fa-phone"></i><span>15226703234</span></div>
+                            <div class="contact-item" data-copy="4256425018@email.ncu.edu.cn"><i class="fas fa-envelope-open-text fa-envelope"></i><span>Email DataLink</span></div>
+                            <div class="contact-item" data-copy="河北沧州"><i class="fas fa-map-marker-alt"></i><span>GEO: 河北沧州</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="experience-practical">
+            <div class="section-overlay"></div>
+            
+            <svg id="hologram-totem" viewBox="0 0 1000 1000" xmlns="http://www.w3.org/2000/svg">
+                <g id="totem-base" class="totem-line">
+                    <polygon points="500,800 350,550 400,450 600,450 650,550" />
+                    <polyline points="500,800 500,450" />
+                    <polygon points="380,520 420,500 400,560" />
+                    <polygon points="620,520 580,500 600,560" />
+                    <polygon points="350,550 200,500 330,450" />
+                    <polygon points="650,550 800,500 670,450" />
+                </g>
+                <g id="totem-zone-2" class="totem-line totem-zone">
+                    <polygon points="500,450 400,300 500,150 600,300" />
+                    <line x1="400" y1="300" x2="600" y2="300" />
+                    <line x1="500" y1="150" x2="500" y2="450" />
+                    <polygon points="500,350 450,250 550,250" />
+                </g>
+                <g id="totem-zone-3" class="totem-line totem-zone">
+                    <polyline points="400,300 300,200 150,250 250,100" />
+                    <line x1="300" y1="200" x2="250" y2="100" />
+                    <line x1="400" y1="300" x2="250" y2="350" />
+                </g>
+                <g id="totem-zone-0" class="totem-line totem-zone">
+                    <polyline points="250,100 100,50 50,150 150,250" />
+                    <line x1="100" y1="50" x2="150" y2="250" />
+                    <polygon points="100,50 20,20 50,100" />
+                </g>
+                <g id="totem-zone-1" class="totem-line totem-zone">
+                    <polyline points="600,300 700,200 850,250 750,100" />
+                    <line x1="700" y1="200" x2="750" y2="100" />
+                    <line x1="600" y1="300" x2="750" y2="350" />
+                </g>
+                <g id="totem-zone-4" class="totem-line totem-zone">
+                    <polyline points="750,100 900,50 950,150 850,250" />
+                    <line x1="900" y1="50" x2="850" y2="250" />
+                    <polygon points="900,50 980,20 950,100" />
+                </g>
+            </svg>
+
+            <div class="container" style="display: flex; flex-direction: column; align-items: center; height: 100%;">
+                <div class="title-wrapper glitch-container" style="margin-top: 5vh;">
+                    <h2 class="glitch-title">
+                        <span class="glitch-base">实践经历</span>
+                        <span class="glitch-layer layer-1" data-text="实践经历">实践经历</span>
+                        <span class="glitch-layer layer-2" data-text="实践经历">实践经历</span>
+                    </h2>
+                    <span class="laser-sweep"></span>
+                </div>
+                
+                <div id="ring-canvas-container">
+                    <div id="ring-webgl"></div>
+                    
+                    <div id="hologram-panel">
+                        <button class="holo-close-btn" onclick="closeHoloPanel()">[X]</button>
+                        <div class="holo-header">
+                            <div class="holo-logo-container">
+                                <img id="holo-logo" src="" alt="logo" onerror="this.style.display='none'; document.getElementById('holo-fallback').style.display='flex';">
+                                <div id="holo-fallback" class="holo-fallback" style="display:none;"></div>
+                            </div>
+                            <div class="holo-title-group">
+                                <h3 id="holo-company"></h3>
+                                <p id="holo-role-time"></p>
+                            </div>
+                        </div>
+                        <div class="holo-content" id="holo-details"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="experience-project">
+            <div class="section-overlay"></div>
+            
+            <canvas id="pollution-canvas"></canvas>
+
+            <div class="container">
+                <div class="title-wrapper glitch-container">
+                    <h2 class="glitch-title">
+                        <span class="glitch-base">项目经历</span>
+                        <span class="glitch-layer layer-1" data-text="项目经历">项目经历</span>
+                        <span class="glitch-layer layer-2" data-text="项目经历">项目经历</span>
+                    </h2>
+                    <span class="laser-sweep"></span>
+                </div>
+
+                <div class="glitch-grid" id="glitch-projects-container">
+                    </div>
+            </div>
+        </section>
+
+        <div id="magenta-flash"></div>
+        <div id="glitch-detail-panel">
+            <button class="glitch-close-btn" onclick="closeGlitchPanel()">[CLOSE_ERR]</button>
+            <h3 class="glitch-panel-title" id="glitch-title"></h3>
+            <div class="glitch-panel-meta">
+                <span id="glitch-role"></span> // <span id="glitch-time"></span>
+            </div>
+            <div class="glitch-panel-content" id="glitch-details"></div>
+        </div>
+
+        <div id="tear-container"></div>
+
+        <section class="section" id="portfolio">
+            <div class="section-overlay" style="z-index: 0;"></div>
+            <div class="container" style="position: relative; z-index: 10;">
+                <div class="title-wrapper glitch-container" style="margin-bottom: 4rem;">
+                    <h2 class="glitch-title">
+                        <span class="glitch-base">作品集</span>
+                        <span class="glitch-layer layer-1" data-text="作品集">作品集</span>
+                        <span class="glitch-layer layer-2" data-text="作品集">作品集</span>
+                    </h2>
+                    <span class="laser-sweep"></span>
+                </div>
+
+                <div class="console-wrapper">
+                    <div class="cartridge-dock" id="cartridge-dock">
+                        </div>
+
+                    <div class="playback-console">
+                        <!-- Energy magnetic levitation columns -->
+                        <div class="energy-column left"></div>
+                        <div class="energy-column right"></div>
+                        
+                        <div class="console-screen-wrapper">
+                            <div class="screen-idle" id="console-idle">
+                                <i class="fas fa-microchip"></i>
+                                <span></span>
+                                <span style="font-size:1.2rem; opacity:0.7;">[READY] AWAITING CARTRIDGE <span class="blink-cursor">_</span></span>
+                            </div>
+                            
+                            <img src="" alt="Playback" class="screen-content" id="console-image">
+
+                            <div class="holo-ext-panel" id="holo-ext">
+                                <h4 id="holo-ext-title">PROJECT DATA</h4>
+                                <div id="holo-ext-desc"></div>
+                            </div>
+                        </div>
+
+                        <div class="console-controls" id="console-controls">
+                            <button class="console-btn" id="btn-prev" style="display:none;"><i class="fas fa-chevron-left"></i> 上一张</button>
+                            <button class="console-btn" id="btn-details" style="display:none;"><i class="fas fa-file-alt"></i> 查看详情</button>
+                            <button class="console-btn" id="btn-next" style="display:none;">下一张 <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                        
+                        <div class="console-slot-area">
+                            <button class="eject-btn" id="eject-btn"><i class="fas fa-eject"></i> EJECT (弹出)</button>
+                            <div class="cartridge-slot" id="main-slot"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 结尾部分 -->
+        <section class="section" id="ending">
+            <div class="section-overlay" style="z-index: 0;"></div>
+            <div class="container" style="position: relative; z-index: 10; min-height: 80vh; display: flex; align-items: center; justify-content: center;">
+                <div class="ending-content">
+                    <h2 class="glitch-title" style="text-align: center; font-size: 3rem; margin-bottom: 2rem;">
+                        <span class="glitch-base">Thank You</span>
+                        <span class="glitch-layer layer-1" data-text="Thank You">Thank You</span>
+                        <span class="glitch-layer layer-2" data-text="Thank You">Thank You</span>
+                    </h2>
+                    <p style="text-align: center; font-size: 1.2rem; color: #00FFAA; opacity: 0.8;">
+                        感谢您的浏览
+                    </p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast">SYSTEM: DATA COPIED</div>
+
+    <script>
+        const globalMouse = new THREE.Vector2(999, 999);
+        const globalMousePx = new THREE.Vector2(9999, 9999);
+
+        window.addEventListener('mousemove', (e) => {
+            globalMousePx.x = e.clientX; globalMousePx.y = e.clientY;
+            globalMouse.x = (e.clientX / window.innerWidth) * 2 - 1; globalMouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+            
+            // 3D tilt effect for console screen
+            const consoleScreen = document.querySelector('.console-screen-wrapper');
+            if (consoleScreen) {
+                const rect = consoleScreen.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                
+                const centerX = rect.width / 2;
+                const centerY = rect.height / 2;
+                
+                const tiltX = (y - centerY) / centerY * 5;
+                const tiltY = (centerX - x) / centerX * 5;
+                
+                consoleScreen.style.transform = `perspective(1000px) rotateX(${tiltX}deg) rotateY(${tiltY}deg)`;
+                consoleScreen.style.setProperty('--mouse-x', `${(x / rect.width) * 100}%`);
+                consoleScreen.style.setProperty('--mouse-y', `${(y / rect.height) * 100}%`);
+            }
+        });
+
+        // ==========================================
+        // 1. NEURAL PLASMA GRID & FAWN
+        // ==========================================
+        const initBackground = () => {
+            const container = document.getElementById('bg-canvas'); const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 2000); camera.position.z = 500; camera.lookAt(0, 0, 0);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setSize(window.innerWidth, window.innerHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); container.appendChild(renderer.domElement);
+
+            const particleCount = 1200; const maxConnections = particleCount * 8;
+            const particlesGeo = new THREE.BufferGeometry(); const posArray = new Float32Array(particleCount * 3); const origPosArray = new Float32Array(particleCount * 3);
+            // 更均匀的粒子分布
+            for(let i=0; i<particleCount; i++) {
+                // 使用球面坐标生成更均匀的分布
+                const theta = 2 * Math.PI * Math.random();
+                const phi = Math.acos(2 * Math.random() - 1);
+                const radius = 800 * Math.cbrt(Math.random()); // 立方根分布，使粒子在空间中更均匀
+                
+                const x = radius * Math.sin(phi) * Math.cos(theta);
+                const y = radius * Math.sin(phi) * Math.sin(theta);
+                const z = radius * Math.cos(phi);
+                
+                posArray[i*3] = x;
+                posArray[i*3+1] = y;
+                posArray[i*3+2] = z;
+                
+                origPosArray[i*3] = x;
+                origPosArray[i*3+1] = y;
+                origPosArray[i*3+2] = z;
+            }
+            particlesGeo.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+            const pMat = new THREE.PointsMaterial({ color: 0x00FFAA, size: 2.5, transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending });
+            const particleSystem = new THREE.Points(particlesGeo, pMat); scene.add(particleSystem);
+
+            const lineGeo = new THREE.BufferGeometry(); const linePos = new Float32Array(maxConnections * 6); lineGeo.setAttribute('position', new THREE.BufferAttribute(linePos, 3));
+            const lineUniforms = { u_time: { value: 0 }, u_mouse: { value: new THREE.Vector2(9999, 9999) }, u_resolution: { value: new THREE.Vector2(window.innerWidth, window.innerHeight) } };
+            const lineMaterial = new THREE.ShaderMaterial({ uniforms: lineUniforms, transparent: true, blending: THREE.AdditiveBlending, vertexShader: `varying vec3 vPos; void main() { vPos = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`, fragmentShader: `uniform float u_time; uniform vec2 u_mouse; uniform vec2 u_resolution; varying vec3 vPos; void main() { float distToMouse = distance(gl_FragCoord.xy, vec2(u_mouse.x, u_resolution.y - u_mouse.y)); float effect = 1.0 - smoothstep(0.0, 250.0, distToMouse); vec3 colorGreen = vec3(0.0, 1.0, 0.66); vec3 colorCyan = vec3(0.0, 0.8, 1.0); vec3 finalColor = mix(colorGreen, colorCyan, effect); float wave = sin(vPos.x * 0.012 + u_time * 2.5) * cos(vPos.y * 0.012 - u_time * 1.5) * 0.5 + 0.5; float baseOpacity = 0.1 + wave * 0.3; float finalOpacity = mix(baseOpacity, 0.9, effect); gl_FragColor = vec4(finalColor, finalOpacity); }` });
+            const linesMesh = new THREE.LineSegments(lineGeo, lineMaterial); scene.add(linesMesh);
+
+            // 生成字母 'L' 的目标位置
+            const targetPosArray = new Float32Array(particleCount * 3);
+            const generateLetterL = () => {
+                const letterSize = 400; // 增大字母尺寸
+                const thickness = 120; // 增大厚度，使线条更粗
+                
+                for(let i=0; i<particleCount; i++) {
+                    if(i < particleCount * 0.6) { // 60% 粒子用于竖线
+                        const y = (Math.random() - 0.5) * letterSize;
+                        // 竖线在x方向有厚度，z轴固定，位于画面中心
+                        const x = -thickness/2 + Math.random() * thickness;
+                        targetPosArray[i*3] = x;
+                        targetPosArray[i*3+1] = y;
+                        targetPosArray[i*3+2] = 0; // 固定z轴，移除立体效果
+                    } else { // 40% 粒子用于横线
+                        const x = Math.random() * letterSize * 0.7; // 增加横线长度
+                        // 横线在y方向有厚度，z轴固定，位于画面中心
+                        const y = -letterSize/2 + Math.random() * thickness;
+                        targetPosArray[i*3] = -thickness/2 + x; // 从竖线开始向右延伸
+                        targetPosArray[i*3+1] = y;
+                        targetPosArray[i*3+2] = 0; // 固定z轴，移除立体效果
+                    }
+                }
+            };
+            generateLetterL();
+
+            // 滚动检测和动画控制
+            let isAtEnding = false;
+            let transitionProgress = 0;
+            let transitionDirection = 0; // 0: 正常, 1: 汇聚, -1: 散开
+            const transitionDuration = 2.0; // 2秒过渡
+            
+            window.addEventListener('scroll', () => {
+                const endingSection = document.getElementById('ending');
+                if(endingSection) {
+                    const rect = endingSection.getBoundingClientRect();
+                    const clientHeight = document.documentElement.clientHeight;
+                    // 当结尾部分进入视口时触发
+                    const isEndingVisible = rect.top <= clientHeight * 0.5 && rect.bottom >= 0;
+                    
+                    if(isEndingVisible && !isAtEnding) {
+                        isAtEnding = true;
+                        // 重新生成字母L的目标位置，确保垂直
+                        generateLetterL();
+                        transitionDirection = 1; // 开始汇聚
+                    } else if(!isEndingVisible && isAtEnding) {
+                        isAtEnding = false;
+                        transitionDirection = -1; // 开始散开
+                    }
+                }
+            });
+
+            // 鼠标悬停检测
+            let isHoveringChar = false;
+            const charBoundingBox = {
+                min: new THREE.Vector3(-300, -300, -100),
+                max: new THREE.Vector3(200, 200, 100)
+            };
+
+            const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0); const raycaster = new THREE.Raycaster(); const mWorldPos = new THREE.Vector3();
+            let time = 0;
+            const animate = () => {
+                requestAnimationFrame(animate); time += 0.01; lineUniforms.u_time.value = time; lineUniforms.u_mouse.value.copy(globalMousePx);
+                
+                // 处理过渡动画
+                if(transitionDirection !== 0) {
+                    transitionProgress += (1 / (60 * transitionDuration)) * transitionDirection;
+                    transitionProgress = Math.max(0, Math.min(1, transitionProgress));
+                    
+                    if(transitionProgress === 0 || transitionProgress === 1) {
+                        transitionDirection = 0;
+                    }
+                }
+                
+                // 检测鼠标是否悬停在字符上
+                raycaster.setFromCamera(globalMouse, camera);
+                raycaster.ray.intersectPlane(plane, mWorldPos);
+                
+                const mouseInBox = 
+                    mWorldPos.x >= charBoundingBox.min.x &&
+                    mWorldPos.x <= charBoundingBox.max.x &&
+                    mWorldPos.y >= charBoundingBox.min.y &&
+                    mWorldPos.y <= charBoundingBox.max.y &&
+                    mWorldPos.z >= charBoundingBox.min.z &&
+                    mWorldPos.z <= charBoundingBox.max.z;
+                
+                isHoveringChar = mouseInBox && transitionProgress === 1;
+                
+                // 汇聚时停止旋转，确保字母L保持垂直
+                if(transitionProgress > 0) {
+                    // 汇聚过程中停止旋转
+                    particleSystem.rotation.y = 0;
+                    linesMesh.rotation.y = 0;
+                } else {
+                    // 正常状态下旋转
+                    particleSystem.rotation.y += 0.0003;
+                    linesMesh.rotation.y = particleSystem.rotation.y;
+                }
+                
+                const pos = particlesGeo.attributes.position.array; const lPos = lineGeo.attributes.position.array; let lIdx = 0;
+                const sysMatrix = particleSystem.matrixWorld; const sysMatrixInv = particleSystem.matrixWorld.clone().invert(); const tempVec = new THREE.Vector3();
+                
+                for(let i=0; i<particleCount; i++) {
+                    const ix=i*3, iy=i*3+1, iz=i*3+2;
+                    
+                    // 处理过渡效果
+                    if(transitionProgress > 0) {
+                        const t = transitionProgress;
+                        const origX = origPosArray[ix];
+                        const origY = origPosArray[iy];
+                        const origZ = origPosArray[iz];
+                        const targetX = targetPosArray[ix];
+                        const targetY = targetPosArray[iy];
+                        const targetZ = targetPosArray[iz];
+                        
+                        // 平滑过渡
+                        pos[ix] = origX * (1 - t) + targetX * t;
+                        pos[iy] = origY * (1 - t) + targetY * t;
+                        pos[iz] = origZ * (1 - t) + targetZ * t;
+                        
+                        // 鼠标悬停时的扰动效果
+                        if(isHoveringChar) {
+                            const distToMouse = Math.sqrt(
+                                Math.pow(pos[ix] - mWorldPos.x, 2) +
+                                Math.pow(pos[iy] - mWorldPos.y, 2) +
+                                Math.pow(pos[iz] - mWorldPos.z, 2)
+                            );
+                            
+                            if(distToMouse < 100) {
+                                const glitchIntensity = (100 - distToMouse) / 100 * 10;
+                                pos[ix] += (Math.random() - 0.5) * glitchIntensity;
+                                pos[iy] += (Math.random() - 0.5) * glitchIntensity;
+                                pos[iz] += (Math.random() - 0.5) * glitchIntensity;
+                            }
+                        }
+                    } else {
+                        // 正常状态
+                        tempVec.set(pos[ix], pos[iy], pos[iz]).applyMatrix4(sysMatrix); const dist = tempVec.distanceTo(mWorldPos);
+                        if (dist < 200) { const force = (200 - dist) * 0.04; const dir = mWorldPos.clone().sub(tempVec).normalize(); tempVec.add(dir.multiplyScalar(force)); tempVec.applyMatrix4(sysMatrixInv); pos[ix] = tempVec.x; pos[iy] = tempVec.y; pos[iz] = tempVec.z; } else { pos[ix] += (origPosArray[ix] - pos[ix]) * 0.05; pos[iy] += (origPosArray[iy] - pos[iy]) * 0.05; pos[iz] += (origPosArray[iz] - pos[iz]) * 0.05; }
+                    }
+                }
+                
+                particlesGeo.attributes.position.needsUpdate = true;
+                // 更均匀的连接逻辑
+                for(let i=0; i<particleCount; i++) {
+                    // 为每个粒子寻找最近的几个邻居进行连接
+                    const neighbors = [];
+                    for(let j=0; j<particleCount; j++) {
+                        if(i !== j) {
+                            const dx = pos[i*3]-pos[j*3];
+                            const dy = pos[i*3+1]-pos[j*3+1];
+                            const dz = pos[i*3+2]-pos[j*3+2];
+                            const distSq = dx*dx + dy*dy + dz*dz;
+                            if(distSq < 25000) { // 稍微增大连接距离
+                                neighbors.push({ j, distSq });
+                            }
+                        }
+                    }
+                    
+                    // 按距离排序，取最近的几个邻居
+                    neighbors.sort((a, b) => a.distSq - b.distSq);
+                    const maxNeighbors = 6; // 每个粒子最多连接6个邻居
+                    for(let k=0; k<Math.min(maxNeighbors, neighbors.length) && lIdx < maxConnections; k++) {
+                        const j = neighbors[k].j;
+                        lPos[lIdx*6] = pos[i*3];
+                        lPos[lIdx*6+1] = pos[i*3+1];
+                        lPos[lIdx*6+2] = pos[i*3+2];
+                        lPos[lIdx*6+3] = pos[j*3];
+                        lPos[lIdx*6+4] = pos[j*3+1];
+                        lPos[lIdx*6+5] = pos[j*3+2];
+                        lIdx++;
+                    }
+                }
+                lineGeo.setDrawRange(0, lIdx * 2); lineGeo.attributes.position.needsUpdate = true; renderer.render(scene, camera);
+            };
+            animate();
+            window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); lineUniforms.u_resolution.value.set(window.innerWidth, window.innerHeight); });
+        };
+
+        const initMiniFawn = () => {
+            const container = document.getElementById('mini-fawn-container'); const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(40, container.clientWidth / container.clientHeight, 0.1, 100); camera.position.set(0, 2, 24);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setSize(container.clientWidth, container.clientHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); container.appendChild(renderer.domElement);
+            const ambient = new THREE.AmbientLight(0xffffff, 0.6); scene.add(ambient); const frontLight = new THREE.DirectionalLight(0xffffff, 1.5); frontLight.position.set(0, 5, 10); scene.add(frontLight);
+            const rimRight = new THREE.PointLight(0x00E5FF, 5, 50); rimRight.position.set(10, 5, -5); scene.add(rimRight); const rimLeft = new THREE.PointLight(0x00E5FF, 5, 50); rimLeft.position.set(-10, 5, -5); scene.add(rimLeft);
+            const fawnGroup = new THREE.Group(); scene.add(fawnGroup);
+            const cyanCrystalMat = new THREE.MeshPhysicalMaterial({ color: 0x001133, metalness: 0.8, roughness: 0.1, transmission: 0.0, clearcoat: 1.0, clearcoatRoughness: 0.0, emissive: 0x00E5FF, emissiveIntensity: 0.4, flatShading: true });
+            const cranium = new THREE.Mesh(new THREE.IcosahedronGeometry(1.6, 0), cyanCrystalMat); cranium.scale.set(1, 1, 1.2); 
+            const snout = new THREE.Mesh(new THREE.ConeGeometry(0.6, 2.8, 4), cyanCrystalMat); snout.rotation.x = Math.PI / 2 + 0.2; snout.position.set(0, -0.5, 2.0);
+            const nose = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), new THREE.MeshBasicMaterial({color: 0x000000})); nose.position.set(0, -1.0, 3.3);
+            const earGeo = new THREE.ConeGeometry(0.4, 2.0, 4); const earL = new THREE.Mesh(earGeo, cyanCrystalMat); earL.position.set(-1.4, 1.2, -0.5); earL.rotation.set(0.3, 0, 1.0); const earR = new THREE.Mesh(earGeo, cyanCrystalMat); earR.position.set(1.4, 1.2, -0.5); earR.rotation.set(0.3, 0, -1.0);
+            fawnGroup.add(cranium, snout, nose, earL, earR);
+            const particleCount = 1500; const antlerGeo = new THREE.BufferGeometry(); const antlerPos = new Float32Array(particleCount * 3); const pData = [];
+            function getAntlerPos(t, side, branchMap, scale = 1.0) { const root = new THREE.Vector3(side * 0.4, 1.5, -0.5); const mid = new THREE.Vector3(side * 3.5 * scale, 5 * scale, -1.5); const tip = new THREE.Vector3(side * (2 + branchMap.x*2) * scale, (8 + branchMap.y*3) * scale, -2.5 + branchMap.z*2); const mt = 1-t; return new THREE.Vector3(mt*mt*root.x + 2*mt*t*mid.x + t*t*tip.x, mt*mt*root.y + 2*mt*t*mid.y + t*t*tip.y, mt*mt*root.z + 2*mt*t*mid.z + t*t*tip.z); }
+            for(let i=0; i<particleCount; i++) { pData.push({ t: Math.random(), speed: 0.003 + Math.random() * 0.006, side: i % 2 === 0 ? 1 : -1, branch: new THREE.Vector3(Math.random(), Math.random(), Math.random()), burstVelocity: new THREE.Vector3(), isBursting: false, scaleTarget: 1.0, currentScale: 1.0 }); }
+            antlerGeo.setAttribute('position', new THREE.BufferAttribute(antlerPos, 3));
+            const antlerMat = new THREE.PointsMaterial({ color: 0x00FFAA, size: 0.16, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending }); const antlerSystem = new THREE.Points(antlerGeo, antlerMat); fawnGroup.add(antlerSystem);
+            const localRaycaster = new THREE.Raycaster(); let isHovered = false; let flowDir = 1; let targetRot = new THREE.Quaternion();
+            container.addEventListener('mousemove', (e) => { const rect = container.getBoundingClientRect(); const mx = ((e.clientX - rect.left) / rect.width) * 2 - 1; const my = -((e.clientY - rect.top) / rect.height) * 2 + 1; localRaycaster.setFromCamera(new THREE.Vector2(mx, my), camera); const intersects = localRaycaster.intersectObjects([cranium, snout]); if (intersects.length > 0) { isHovered = true; flowDir = -2.5; document.body.style.cursor = 'pointer'; const targetVec = new THREE.Vector3(mx * 8, my * 8, 10); const dummy = new THREE.Object3D(); dummy.position.copy(fawnGroup.position); dummy.lookAt(targetVec); targetRot.copy(dummy.quaternion); } else { isHovered = false; flowDir = 1; document.body.style.cursor = 'default'; targetRot.setFromEuler(new THREE.Euler(0, 0, 0)); } });
+            container.addEventListener('mouseleave', () => { isHovered = false; flowDir = 1; targetRot.setFromEuler(new THREE.Euler(0,0,0)); });
+            let isBlasting = false;
+            container.addEventListener('click', () => { if (isHovered && !isBlasting) { isBlasting = true; gsap.to(cyanCrystalMat, { emissiveIntensity: 3.0, duration: 0.1, onComplete: () => gsap.to(cyanCrystalMat, { emissiveIntensity: 0.4, duration: 1.5, ease: "power2.out" }) }); for(let i=0; i<particleCount; i++) { const p = pData[i]; p.isBursting = true; p.scaleTarget = 1.35; p.burstVelocity.set((Math.random()-0.5)*1.8, (Math.random()-0.2)*1.8, (Math.random()-0.5)*1.8); } setTimeout(() => { for(let i=0; i<particleCount; i++) pData[i].isBursting = false; }, 800); setTimeout(() => { isBlasting = false; }, 2000); } });
+            let clock = new THREE.Clock();
+            const animate = () => { requestAnimationFrame(animate); if(!isHovered) { fawnGroup.rotation.y = Math.sin(clock.getElapsedTime()*0.5)*0.25; fawnGroup.rotation.x = Math.cos(clock.getElapsedTime()*0.3)*0.15; } else { fawnGroup.quaternion.slerp(targetRot, 0.15); } const pos = antlerGeo.attributes.position.array; for(let i=0; i<particleCount; i++) { const p = pData[i]; if (p.isBursting) { pos[i*3] += p.burstVelocity.x; pos[i*3+1] += p.burstVelocity.y; pos[i*3+2] += p.burstVelocity.z; p.burstVelocity.multiplyScalar(0.92); } else { p.t += p.speed * flowDir; if(p.t > 1) p.t = 0; if(p.t < 0) p.t = 1; p.currentScale += (p.scaleTarget - p.currentScale) * 0.05; if(!isBlasting && p.scaleTarget > 1.0) p.scaleTarget = 1.0; const curvePt = getAntlerPos(p.t, p.side, p.branch, p.currentScale); const noiseX = Math.sin(p.t * 12 + clock.getElapsedTime()*2.5) * 0.25 * p.t; pos[i*3] += ((curvePt.x + noiseX) - pos[i*3]) * 0.1; pos[i*3+1] += (curvePt.y - pos[i*3+1]) * 0.1; pos[i*3+2] += (curvePt.z - pos[i*3+2]) * 0.1; } } antlerGeo.attributes.position.needsUpdate = true; renderer.render(scene, camera); };
+            animate();
+            window.addEventListener('resize', () => { camera.aspect = container.clientWidth / container.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight); });
+        };
+
+        const createLogoTexture = (src, textFallback) => {
+            const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512; const ctx = canvas.getContext('2d');
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'; ctx.fillRect(0,0,512,512);
+            ctx.strokeStyle = '#00FFAA'; ctx.lineWidth = 12; ctx.strokeRect(10,10,492,492);
+            ctx.strokeStyle = 'rgba(0, 255, 170, 0.5)'; ctx.lineWidth = 4; ctx.strokeRect(30,30,452,452);
+            ctx.fillStyle = '#000000'; ctx.font = 'bold 120px "Space Grotesk", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(textFallback, 256, 256);
+
+            const texture = new THREE.CanvasTexture(canvas);
+            if(src) {
+                const img = new Image();
+                img.onload = () => {
+                    ctx.clearRect(0,0,512,512); ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'; ctx.fillRect(0,0,512,512);
+                    ctx.strokeStyle = '#00FFAA'; ctx.lineWidth = 12; ctx.strokeRect(10,10,492,492);
+                    ctx.strokeStyle = 'rgba(0, 255, 170, 0.5)'; ctx.lineWidth = 4; ctx.strokeRect(30,30,452,452);
+                    const ratio = Math.min(380/img.width, 380/img.height); const w = img.width * ratio; const h = img.height * ratio;
+                    ctx.drawImage(img, 256 - w/2, 256 - h/2, w, h); texture.needsUpdate = true;
+                };
+                img.src = src;
+            }
+            return texture;
+        };
+
+        // ==========================================
+        // 2. EXPERIENCE DATA & RING LOGIC (RESTORED BELTS)
+        // ==========================================
+        const experienceData = [
+            { company: "美团AI coding俱乐部", role: "用户运营", time: "2026.1 — 至今", logo: "meituan_logo.png", fallback: "美团", details: ["资源驱动冷启动：联动校创协、科协等校级组织，精准锁定目标受众；策划“AI行业信息差”系列活动，7天内实现0-1突破，构建140+人高纯度AI兴趣社群。", "激励机制设计：设计“入群-共创-激励”全链路留存体系，实现从社交到行动的超高转化。成功推动110+成员报名注册Nocode，用户转化率达78%，并产出60+份高质量NoCode AI编程作品。", "行业标杆地位：增长速度与活跃度位列全省高校同类美团社群首位，有效建立品牌在校园AI圈层的技术影响力。"] },
+            { company: "新东方校园品牌大使", role: "销售与转化负责人", time: "2026.2 — 至今", logo: "new_oriental_logo.jpg", fallback: "新东方", details: ["全链路销售执行：独立负责新东方品牌在校内的推广闭环，涵盖精准拓客、需求分析、方案匹配及签约跟进；通过深度维护客户关系，在1个月内沉淀5个高意向线索。", "高产出业绩达成：成功实现40%的极高转化率，单月签约金额达33,720元，远超同期平均水平，体现了极强的商机捕捉与谈判促成能力。", "方法论沉淀：自主复盘并归纳出一套针对大学生群体的“三阶段沟通话术”与客户跟进SOP，有效提升异议处理效率，展现出成熟的销售敏感度与结果导向思维。"] },
+            { company: "南昌大学学生橙心助老志愿者协会", role: "副会长", time: "2025.10 — 至今", logo: "orange_heart_logo.jpg", fallback: "橙心", details: ["医康养渠道构建：深度整合“医-药-护”三方资源，独立开拓并长期维护1家三甲医院、1家康养中心及4个社区的战略合作关系；建立常态化服务对接机制，为协会打造了稳定的医养服务链路。", "资源整合与降本：凭借商务谈判能力，成功引入外部专业培训与医用物资支持，实现运营成本显著压降，并为志愿者团队引入了专业化的医疗健康服务标准。", "项目全周期宣发：负责大型活动全链路传播，产出6篇高质量推文及4份视觉设计，实现阅读量500+及47%的曝光增长，精准触达并转化120+位高活跃志愿者。"] },
+            { company: "OpenClaw 全国大学生交流社群", role: "负责人", time: "2026.2 — 至今", logo: "openclaw_logo.png", fallback: "OC", details: ["精准引流与冷启动：协同 OpenClaw 技术热点，通过输出“轻量化部署教程”及“AI行业洞察”作为引流钩子，实现精准拓客。成功吸纳130+名来自全国重点高校的高质量AI垂直用户。", "高净值用户运营：建立“日常快讯+深度专题”的内容分发机制，维持社群高频互动。成功沉淀30+名核心活跃用户（活跃度约23%），构建了稳定的种子用户委员会，为产品迭代提供反馈回路。", "社区氛围打造：从0到1搭建社群互动规范与共创机制，将社群从单一信息源转化为互助式技术社区，为后续商业化转化与活动落地储备了极高粘性的私域流量池。"] },
+            { company: "南昌大学第一附属医院 分子诊断与精准医疗中心", role: "临床科研助理", time: "2025.11 — 至今", logo: "nanchang_hospital_logo.jpg", fallback: "一附院", details: ["临床洞察与数据采集：深入临床一线，针对老年医学及心血管疾病患者，独立完成全流程临床问卷调研（设计-沟通-采集）；累计获取50+份高价值样本，问卷回收率高达98%，深度挖掘患者就医痛点及陪诊需求。", "精准医疗业务理解：深度参与精准医疗科研训练，理解分子诊断技术在临床场景的实际应用，能够从医学专业视角优化患者服务链路与临床路径。", "医患沟通与职业素养：负责协调患者、家属及医护团队的多方沟通，确保科研项目在临床环境下的合规与高效执行，具备极强的医疗合规意识与复杂环境沟通能力。"] }
+        ];
+
+        let activeShardGroup = null; let activeFacetMesh = null; let isPanelOpen = false;
+        let ringGroup; let facetMeshes = [];
+
+        const openHoloPanel = (index, facetMesh, shardGroup) => {
+            if(isPanelOpen) return; isPanelOpen = true; activeFacetMesh = facetMesh; activeShardGroup = shardGroup;
+            const data = experienceData[index];
+            document.getElementById('holo-company').innerText = data.company; document.getElementById('holo-role-time').innerText = `[${data.role}] // ${data.time}`;
+            const logoImg = document.getElementById('holo-logo'); const fallback = document.getElementById('holo-fallback');
+            if(data.logo) { logoImg.style.display = 'block'; fallback.style.display = 'none'; logoImg.src = data.logo; } else { logoImg.style.display = 'none'; fallback.style.display = 'flex'; fallback.innerText = data.fallback; }
+            const ul = document.createElement('ul'); data.details.forEach(detail => { const li = document.createElement('li'); li.innerHTML = detail.replace(/^(.*?：)/, '<strong>$1</strong>'); ul.appendChild(li); });
+            const detailsDiv = document.getElementById('holo-details'); detailsDiv.innerHTML = ''; detailsDiv.appendChild(ul);
+
+            facetMesh.visible = false; shardGroup.visible = true;
+            shardGroup.children.forEach(shard => {
+                shard.position.set(0,0,0);
+                gsap.to(shard.position, { x: (Math.random()-0.5)*15, y: (Math.random()-0.5)*15, z: (Math.random()-0.5)*15, duration: 0.8, ease: "power4.out" });
+                gsap.to(shard.rotation, { x: Math.random()*Math.PI*2, y: Math.random()*Math.PI*2, duration: 0.8 });
+            });
+
+            const panel = document.getElementById('hologram-panel'); panel.style.display = 'flex';
+            gsap.fromTo(panel, { opacity: 0, scale: 0.8, y: 50 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, delay: 0.2, ease: "back.out(1.5)" });
+
+            gsap.killTweensOf('.totem-zone'); gsap.to('.totem-zone', { opacity: 0.05, filter: 'drop-shadow(0 0 2px var(--neon-green))', duration: 0.5 });
+            const targetZone = document.getElementById(`totem-zone-${index}`);
+            if(targetZone) gsap.to(targetZone, { opacity: 0.8, filter: 'drop-shadow(0 0 15px var(--neon-green)) drop-shadow(0 0 30px var(--neon-cyan))', strokeDasharray: "15 5", duration: 0.6, ease: "power2.out", yoyo: true, repeat: -1, repeatDelay: 0.1 });
+
+            // --- RESTORED: Data Belt Overclock Effect ---
+            gsap.to(window, { dataBeltSpeed: 0.02, duration: 1, ease: "power2.out" });
+            if(window.dataBeltMat1 && window.dataBeltMat2) {
+                gsap.to(window.dataBeltMat1.color, { r: 0.0, g: 0.8, b: 1.0, duration: 0.5 });
+                gsap.to(window.dataBeltMat2.color, { r: 0.1, g: 0.2, b: 1.0, duration: 0.5 });
+                gsap.to(window.dataBeltMat1, { opacity: 0.9, duration: 0.5 });
+                gsap.to(window.dataBeltMat2, { opacity: 0.8, duration: 0.5 });
+            }
+            if (ringGroup) {
+                gsap.to(ringGroup.children[0].material, { opacity: 0.1, duration: 0.5 });
+                gsap.to(ringGroup.children[1].material, { opacity: 0.05, duration: 0.5 });
+                facetMeshes.forEach(fm => { gsap.to(fm.mesh.material, { opacity: 0.1, duration: 0.5 }); gsap.to(fm.mesh.children[0].material, { opacity: 0.05, duration: 0.5 }); });
+            }
+        };
+
+        window.closeHoloPanel = () => {
+            const panel = document.getElementById('hologram-panel');
+            gsap.to(panel, { opacity: 0, scale: 0.8, duration: 0.4, ease: "power2.in", onComplete: () => {
+                panel.style.display = 'none';
+                if(activeShardGroup && activeFacetMesh) {
+                    activeShardGroup.children.forEach(shard => { gsap.to(shard.position, { x: 0, y: 0, z: 0, duration: 0.5, ease: "power3.in" }); });
+                    setTimeout(() => { 
+                        activeShardGroup.visible = false; activeFacetMesh.visible = true; isPanelOpen = false; 
+                        if (ringGroup) {
+                            gsap.to(ringGroup.children[0].material, { opacity: 1.0, duration: 0.5 });
+                            gsap.to(ringGroup.children[1].material, { opacity: 0.8, duration: 0.5 });
+                            facetMeshes.forEach(fm => { gsap.to(fm.mesh.material, { opacity: 0.85, duration: 0.5 }); gsap.to(fm.mesh.children[0].material, { opacity: 1.0, duration: 0.5 }); });
+                        }
+                    }, 500);
+                } else { isPanelOpen = false; }
+            }});
+            gsap.killTweensOf('.totem-zone'); gsap.to('.totem-zone', { opacity: 0.15, filter: 'drop-shadow(0 0 2px var(--neon-green))', strokeDasharray: "6 12", duration: 0.5, ease: "power2.in" });
+
+            // --- RESTORED: Restore Data Belts ---
+            gsap.to(window, { dataBeltSpeed: 0.0015, duration: 1, ease: "power2.inOut" });
+            if(window.dataBeltMat1 && window.dataBeltMat2) {
+                gsap.to(window.dataBeltMat1.color, { r: 0.0, g: 1.0, b: 0.666, duration: 0.5 });
+                gsap.to(window.dataBeltMat2.color, { r: 0.0, g: 0.266, b: 1.0, duration: 0.5 });
+                gsap.to(window.dataBeltMat1, { opacity: 0.6, duration: 0.5 });
+                gsap.to(window.dataBeltMat2, { opacity: 0.5, duration: 0.5 });
+            }
+        };
+
+        const initTorusRing = () => {
+            const container = document.getElementById('ring-webgl'); const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, container.clientWidth / container.clientHeight, 0.1, 100); camera.position.set(0, 8, 35); camera.lookAt(0,0,0);
+            const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); renderer.setSize(container.clientWidth, container.clientHeight); renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2)); container.appendChild(renderer.domElement);
+
+            const ambient = new THREE.AmbientLight(0xffffff, 0.4); scene.add(ambient);
+            const dirLight = new THREE.DirectionalLight(0xffffff, 1.5); dirLight.position.set(5, 10, 5); scene.add(dirLight);
+            const blueRimLight = new THREE.DirectionalLight(0x0044FF, 3.0); blueRimLight.position.set(-10, -5, -10); scene.add(blueRimLight);
+            const cyanRimLight = new THREE.DirectionalLight(0x00E5FF, 2.0); cyanRimLight.position.set(10, -5, -10); scene.add(cyanRimLight);
+
+            // --- RESTORED: Deep Blue + Neon Green Data Belts ---
+            const beltCanvas = document.createElement('canvas'); beltCanvas.width = 2048; beltCanvas.height = 256; const bCtx = beltCanvas.getContext('2d');
+            const grad = bCtx.createLinearGradient(0, 0, 0, 256);
+            grad.addColorStop(0, 'rgba(0, 30, 80, 0.0)'); grad.addColorStop(0.2, 'rgba(0, 68, 255, 0.3)'); grad.addColorStop(0.5, 'rgba(0, 255, 170, 0.2)'); grad.addColorStop(0.8, 'rgba(0, 68, 255, 0.3)'); grad.addColorStop(1, 'rgba(0, 30, 80, 0.0)');
+            bCtx.fillStyle = grad; bCtx.fillRect(0, 0, 2048, 256);
+            bCtx.font = 'bold 24px "Space Grotesk", monospace'; const chars = ['A', 'T', 'C', 'G', '0', '1', '·', ':'];
+            for(let y = 30; y < 236; y += 26) {
+                for(let x = 0; x < 2048; x += 22) {
+                    if(Math.random() > 0.3) {
+                        const rColor = Math.random();
+                        if(rColor > 0.7) bCtx.fillStyle = 'rgba(255, 255, 255, 0.9)'; else if(rColor > 0.3) bCtx.fillStyle = 'rgba(0, 255, 170, 0.8)'; else bCtx.fillStyle = 'rgba(0, 100, 255, 0.9)';
+                        bCtx.fillText(chars[Math.floor(Math.random() * chars.length)], x, y);
+                    }
+                }
+            }
+            window.beltTex1 = new THREE.CanvasTexture(beltCanvas); window.beltTex1.wrapS = THREE.RepeatWrapping;
+            window.beltTex2 = new THREE.CanvasTexture(beltCanvas); window.beltTex2.wrapS = THREE.RepeatWrapping;
+            window.dataBeltMat1 = new THREE.MeshBasicMaterial({ map: window.beltTex1, color: 0x00FFAA, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+            window.dataBeltMat2 = new THREE.MeshBasicMaterial({ map: window.beltTex2, color: 0x0044FF, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, depthWrite: false });
+            const beltGeo1 = new THREE.CylinderGeometry(24, 24, 16, 64, 1, true, Math.PI - 1.8, 3.6); const beltMesh1 = new THREE.Mesh(beltGeo1, window.dataBeltMat1);
+            const beltGeo2 = new THREE.CylinderGeometry(20, 20, 10, 64, 1, true, Math.PI - 1.5, 3.0); const beltMesh2 = new THREE.Mesh(beltGeo2, window.dataBeltMat2);
+            scene.add(beltMesh1); scene.add(beltMesh2); window.dataBeltSpeed = 0.003;
+            // ----------------------------------------------------
+
+            ringGroup = new THREE.Group(); scene.add(ringGroup);
+            const R = 12; const tubeR = 3.5; const torusGeo = new THREE.TorusGeometry(R, tubeR, 5, 15); 
+            const glassMat = new THREE.MeshPhysicalMaterial({ color: 0x00FFAA, metalness: 0.2, roughness: 0.05, transmission: 0.95, ior: 2.2, opacity: 1, transparent: true, flatShading: true, emissive: 0x001144, emissiveIntensity: 0.6 });
+            const ringMesh = new THREE.Mesh(torusGeo, glassMat); ringMesh.rotation.x = Math.PI / 2; ringGroup.add(ringMesh);
+            const edgesGeo = new THREE.EdgesGeometry(torusGeo); const edgeLine = new THREE.LineSegments(edgesGeo, new THREE.LineBasicMaterial({ color: 0x00FFAA, linewidth: 2, transparent: true, opacity: 0.8 })); edgeLine.rotation.x = Math.PI / 2; ringGroup.add(edgeLine);
+
+            const shardGroups = []; const shardMatGreen = new THREE.MeshBasicMaterial({ color: 0x00FFAA }); const shardMatBlue = new THREE.MeshBasicMaterial({ color: 0x0044FF });
+            for(let i=0; i<5; i++) {
+                const angle = i * ((Math.PI * 2) / 5); const px = Math.cos(angle) * (R + tubeR + 0.5); const pz = Math.sin(angle) * (R + tubeR + 0.5);
+                const itemGroup = new THREE.Group(); itemGroup.position.set(px, 0, pz); itemGroup.lookAt(px * 2, 0, pz * 2); ringGroup.add(itemGroup);
+
+                const cardMat = new THREE.MeshPhysicalMaterial({ color: 0x001105, metalness: 0.5, roughness: 0.1, transparent: true, opacity: 0.85, emissive: 0x00FFAA, emissiveIntensity: 0.05 });
+                const cardGeo = new THREE.PlaneGeometry(4.5, 4.5); const cardMesh = new THREE.Mesh(cardGeo, cardMat);
+                const cardEdges = new THREE.EdgesGeometry(cardGeo); const cardLine = new THREE.LineSegments(cardEdges, new THREE.LineBasicMaterial({ color: 0x39FF14, linewidth: 2, transparent: true, opacity: 1.0 })); cardMesh.add(cardLine);
+
+                if(experienceData[i].logo) {
+                    // Create a colored background plane
+                    const bgPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.5, 3.5), new THREE.MeshBasicMaterial({color: 0x222222, transparent: true, opacity: 0.8}));
+                    bgPlane.position.z = 0.02; cardMesh.add(bgPlane);
+                    
+                    // Create a text label as fallback
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 256;
+                    canvas.height = 256;
+                    const ctx = canvas.getContext('2d');
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '24px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(experienceData[i].fallback, 128, 128);
+                    
+                    const fallbackTexture = new THREE.CanvasTexture(canvas);
+                    const fallbackPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshBasicMaterial({map: fallbackTexture}));
+                    fallbackPlane.position.z = 0.03;
+                    cardMesh.add(fallbackPlane);
+                    
+                    // Load the logo
+                    const textureLoader = new THREE.TextureLoader();
+                    const logoTex = textureLoader.load(
+                        experienceData[i].logo,
+                        () => {
+                            console.log('Logo loaded successfully:', experienceData[i].logo);
+                            // Create logo plane only when texture is loaded
+                            const logoPlane = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 3.2), new THREE.MeshBasicMaterial({map: logoTex, transparent: true}));
+                            logoPlane.position.z = 0.04;
+                            cardMesh.add(logoPlane);
+                            // Remove fallback plane when logo is loaded
+                            cardMesh.remove(fallbackPlane);
+                        },
+                        undefined,
+                        (error) => {
+                            console.error('Error loading logo:', error);
+                            // Keep fallback plane if logo fails to load
+                        }
+                    );
+                } else {
+                    const fallbackMesh = new THREE.Mesh(new THREE.CircleGeometry(1.5, 32), new THREE.MeshBasicMaterial({color: 0x000000, wireframe: true})); fallbackMesh.position.z = 0.05; cardMesh.add(fallbackMesh);
+                }
+                cardMesh.userData = { index: i }; itemGroup.add(cardMesh); facetMeshes.push({ mesh: cardMesh, group: itemGroup });
+
+                const shardGroup = new THREE.Group(); shardGroup.position.copy(itemGroup.position); shardGroup.visible = false; ringGroup.add(shardGroup);
+                const shardGeo = new THREE.TetrahedronGeometry(0.3, 0); 
+                for(let j=0; j<40; j++) { const shard = new THREE.Mesh(shardGeo, Math.random() > 0.5 ? shardMatGreen : shardMatBlue); shardGroup.add(shard); } shardGroups.push(shardGroup);
+            }
+
+            const raycaster = new THREE.Raycaster(); const mouse = new THREE.Vector2(999, 999); let hoveredFacet = null;
+            container.addEventListener('mousemove', (e) => {
+                if(isPanelOpen) return;
+                const rect = container.getBoundingClientRect(); mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1; mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(mouse, camera); const intersects = raycaster.intersectObjects(facetMeshes.map(f => f.mesh));
+                if(intersects.length > 0) {
+                    document.body.style.cursor = 'pointer';
+                    if(hoveredFacet !== intersects[0].object) {
+                        if(hoveredFacet) gsap.to(hoveredFacet.scale, {x: 1, y: 1, z: 1, duration: 0.2});
+                        hoveredFacet = intersects[0].object; gsap.to(hoveredFacet.scale, {x: 1.15, y: 1.15, z: 1.15, duration: 0.2, ease: "back.out(2)"});
+                    }
+                } else { document.body.style.cursor = 'default'; if(hoveredFacet) { gsap.to(hoveredFacet.scale, {x: 1, y: 1, z: 1, duration: 0.2}); hoveredFacet = null; } }
+            });
+            container.addEventListener('click', () => { if(hoveredFacet && !isPanelOpen) { const idx = hoveredFacet.userData.index; openHoloPanel(idx, facetMeshes[idx].group, shardGroups[idx]); hoveredFacet.scale.set(1,1,1); hoveredFacet = null; document.body.style.cursor = 'default'; } });
+            container.addEventListener('mouseleave', () => { if(hoveredFacet) { gsap.to(hoveredFacet.scale, {x: 1, y: 1, z: 1, duration: 0.2}); hoveredFacet = null; } });
+            container.addEventListener('wheel', (e) => {
+                if(isPanelOpen) return; raycaster.setFromCamera(mouse, camera); const intersects = raycaster.intersectObject(ringMesh);
+                if(intersects.length > 0 || (Math.abs(mouse.x) < 0.6 && Math.abs(mouse.y) < 0.6)) { e.preventDefault(); ringGroup.rotation.y += e.deltaY * 0.003; }
+            }, { passive: false });
+
+            let clock = new THREE.Clock();
+            const animate = () => { 
+                requestAnimationFrame(animate); const time = clock.getElapsedTime(); 
+                if(!isPanelOpen) { ringGroup.rotation.y += 0.0015; ringGroup.position.y = Math.sin(time) * 0.5; } 
+                // --- RESTORED: Belt Animation ---
+                if(window.beltTex1) window.beltTex1.offset.x -= window.dataBeltSpeed;
+                if(window.beltTex2) window.beltTex2.offset.x += window.dataBeltSpeed * 1.5;
+                renderer.render(scene, camera); 
+            };
+            animate();
+            window.addEventListener('resize', () => { camera.aspect = container.clientWidth / container.clientHeight; camera.updateProjectionMatrix(); renderer.setSize(container.clientWidth, container.clientHeight); });
+        };
+
+        // ==========================================
+        // 3. SECTION 3: PROJECT EXPERIENCE (NEON POLLUTION & GLITCH)
+        // ==========================================
+        const projectDataGlitch = [
+            {
+                title: "中国国际大学生创新大赛：AI风评+先心病早筛项目", role: "负责人", time: "2025.12 — 至今",
+                details: [
+                    "<strong>产品定义与落地推进：</strong>针对先心病早筛痛点，整合 AI 算法与生物检测试剂盒，主导产品原型设计与临床路径规划；成功打通三甲医院临床端，完成产品从研发到应用场景的闭环验证。",
+                    "<strong>B 端商务拓展（BD）：</strong>代表项目与外部科技企业进行商务洽谈，通过资源置换为项目引入开发支持，显著提升科研转化效率。",
+                    "<strong>高层级协作管理：</strong>在跨年龄、跨学科的团队结构中，通过建立标准化的沟通流程，高效组织高知团队完成实验开发，体现了卓越的领导力与商业化敏锐度。"
+                ]
+            },
+            {
+                title: "“挑战杯”5G＋AI医养结合平台竞赛项目", role: "负责人", time: "2025.10 — 至今",
+                details: [
+                    "<strong>用户研究与数据分析：</strong>独立完成300位老年患者的就医流程与陪诊需求的一手数据采集，通过数据分析支撑产品画像与市场定位，为项目提供了关键的决策依据。",
+                    "<strong>商业分析与策划：</strong>独立完成商业计划书中市场分析与竞品分析板块的撰写，系统梳理目标市场规模、增长趋势及核心竞品对比，为项目构建了清晰的商业逻辑。",
+                    "<strong>项目成果：</strong>项目在校决赛中获校特等奖进入省赛选拔赛，展现出从0到1推进项目的综合能力。"
+                ]
+            },
+            {
+                title: "南昌大学“一院一品”精品项目", role: "项目负责人（全校第一名）", time: "2025.10 — 至今",
+                details: [
+                    "<strong>顶层方案设计：</strong>独立完成项目商业计划书（BP）撰写与全流程方案设计；在校级公开答疑中凭借严密的逻辑与产品思维，从众多项目中脱颖而出，斩获全校综合评分第一名。",
+                    "<strong>资金与资源运营：</strong>成功说服校团委并争取到 5000 元专项启动资金；统筹协调校内多职能部门及 3 家校外机构，建立起跨组织的合作执行机制，实现资源利用最大化。",
+                    "<strong>从 0-1 全生命周期管理：</strong>操盘项目从立项、筹款、内测到线下落地的全过程，独立负责活动 SOP 设计与现场管控，确保项目高标准交付，沉淀了一套可复制的校园精品项目运营模型。"
+                ]
+            },
+            {
+                title: "全国大学生医学创新大赛：智慧助老项目", role: "核心成员", time: "2025.08 — 至今",
+                details: [
+                    "<strong>智慧医疗方案实施：</strong>负责智慧导诊系统的模块化开发与实地部署，利用 AI 能力实现症状预分诊功能，打通“线上预约-线下导引”的数字化闭环，致力解决老年群体“不敢用、不会用”的智慧医疗难题。",
+                    "<strong>大规模调研与业务建模：</strong>组织开展针对门诊老年群体的深度调研，基于 347 份临床一手数据，输出《老年人就医数字障碍分析报告》，并将调研结果转化为可执行的志愿服务协调方案。",
+                    "<strong>项目成果与社会影响力：</strong>成功推动方案在医院门诊试运行，通过技术手段赋能大学生志愿者团队，实现了科技助老从“实验室方案”到“医院实测场景”的成功跨越。"
+                ]
+            }
+        ];
+
+        const initPollutionLayer = () => {
+            const canvas = document.getElementById('pollution-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h;
+            const resize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+            window.addEventListener('resize', resize); resize();
+            const renderNoise = () => {
+                ctx.clearRect(0,0,w,h);
+                for(let i=0; i<150; i++) {
+                    ctx.fillStyle = Math.random() > 0.5 ? '#FF00FF' : '#00FFFF';
+                    ctx.globalAlpha = Math.random() * 0.5;
+                    ctx.fillRect(Math.random() * w, Math.random() * h, Math.random() * 4, Math.random() * 4);
+                }
+                if(Math.random() > 0.9) {
+                    ctx.fillStyle = 'rgba(255, 0, 255, 0.1)';
+                    ctx.fillRect(0, Math.random() * h, w, Math.random() * 5 + 1);
+                }
+                requestAnimationFrame(renderNoise);
+            };
+            renderNoise();
+        };
+
+        const initGlitchProjects = () => {
+            const container = document.getElementById('glitch-projects-container');
+            const tearContainer = document.getElementById('tear-container');
+            let isGlitchPanelOpen = false;
+
+            projectDataGlitch.forEach((proj, idx) => {
+                const card = document.createElement('div');
+                card.className = 'glitch-card';
+                card.innerHTML = `
+                    <div class="cyber-corners"></div>
+                    <div class="cyber-accents"></div>
+                    <div class="cyber-tab">SYS.DATA_FILE</div>
+                    <div class="glitch-card-content">
+                        <h3 class="glitch-card-title">${proj.title}</h3>
+                        <div class="glitch-card-meta">[${proj.role}] // ${proj.time}</div>
+                        <div class="glitch-card-desc">${proj.details[0].replace(/<[^>]*>?/gm, '')}</div>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                });
+
+                card.addEventListener('click', () => {
+                    if (isGlitchPanelOpen) return;
+                    isGlitchPanelOpen = true;
+                    
+                    const rect = card.getBoundingClientRect();
+                    
+                    const redLayer = card.cloneNode(true);
+                    const blueLayer = card.cloneNode(true);
+                    const baseLayer = card.cloneNode(true);
+
+                    [redLayer, blueLayer, baseLayer].forEach(l => {
+                        l.className = 'tear-layer';
+                        l.style.top = `${rect.top}px`;
+                        l.style.left = `${rect.left}px`;
+                        l.style.width = `${rect.width}px`;
+                        l.style.height = `${rect.height}px`;
+                        l.style.display = 'block';
+                        l.style.setProperty('--mouse-x', card.style.getPropertyValue('--mouse-x'));
+                        l.style.setProperty('--mouse-y', card.style.getPropertyValue('--mouse-y'));
+                        tearContainer.appendChild(l);
+                    });
+
+                    redLayer.classList.add('tear-red');
+                    blueLayer.classList.add('tear-blue');
+                    baseLayer.classList.add('tear-base');
+
+                    card.style.visibility = 'hidden';
+
+                    const tl = gsap.timeline();
+                    
+                    tl.to(redLayer, { x: -40, rotation: -2, duration: 0.15, ease: "power4.out" }, 0)
+                      .to(blueLayer, { x: 40, rotation: 2, duration: 0.15, ease: "power4.out" }, 0)
+                      .to(baseLayer, { scaleY: 1.1, opacity: 0.2, duration: 0.15 }, 0);
+
+                    tl.to('#magenta-flash', { opacity: 0.8, duration: 0.05, display: 'block' }, 0.15)
+                      .to('#magenta-flash', { opacity: 0, duration: 0.3, display: 'none' }, 0.2)
+                      .call(() => {
+                          document.getElementById('glitch-title').innerText = proj.title;
+                          document.getElementById('glitch-role').innerText = `[${proj.role}]`;
+                          document.getElementById('glitch-time').innerText = proj.time;
+                          const ul = document.createElement('ul');
+                          proj.details.forEach(d => {
+                              const li = document.createElement('li');
+                              li.innerHTML = d;
+                              ul.appendChild(li);
+                          });
+                          document.getElementById('glitch-details').innerHTML = '';
+                          document.getElementById('glitch-details').appendChild(ul);
+                          
+                          const panel = document.getElementById('glitch-detail-panel');
+                          panel.style.display = 'flex';
+                          gsap.fromTo(panel, 
+                              { scale: 0.5, opacity: 0 }, 
+                              { scale: 1, opacity: 1, duration: 0.4, ease: "back.out(1.5)" }
+                          );
+                      }, null, 0.15);
+
+                    window.activeGlitchTears = { redLayer, blueLayer, baseLayer, card };
+                });
+            });
+
+            window.closeGlitchPanel = () => {
+                const panel = document.getElementById('glitch-detail-panel');
+                const tears = window.activeGlitchTears;
+                
+                const tl = gsap.timeline({
+                    onComplete: () => {
+                        panel.style.display = 'none';
+                        tears.card.style.visibility = 'visible';
+                        tearContainer.innerHTML = ''; 
+                        isGlitchPanelOpen = false;
+                    }
+                });
+
+                tl.to(panel, { scale: 0.8, opacity: 0, duration: 0.2 })
+                  .to(tears.redLayer, { x: 0, rotation: 0, duration: 0.1 }, 0.2)
+                  .to(tears.blueLayer, { x: 0, rotation: 0, duration: 0.1 }, 0.2)
+                  .to(tears.baseLayer, { scaleY: 1, opacity: 0.8, duration: 0.1 }, 0.2);
+            };
+        };
+
+        // ==========================================
+        // 4. SECTION 4: PORTFOLIO (CARTRIDGE CONSOLE)
+        // ==========================================
+        const portfolioData = [
+            { id: 0, title: "5G+AI医养结合平台", type: "ppt", cover: "5g_ai_medical_platform.png", folder: "", images: ["5g_ai_medical_platform_1.png", "5g_ai_medical_platform_2.png", "5g_ai_medical_platform_3.png"] },
+            { id: 1, title: "先心病早筛系统", type: "ppt", cover: "congenital_heart_screening.jpg", folder: "", images: ["congenital_heart_screening_1.png", "congenital_heart_screening_2.png"] },
+            { id: 2, title: "智慧助老项目", type: "ppt", cover: "smart_elderly_care.jpg", folder: "", images: ["smart_elderly_care_1.png", "smart_elderly_care_2.png", "smart_elderly_care_3.png"] },
+            { id: 3, title: "手势万象 (Gesture Vientiane)", type: "web", cover: "gesture_vientiane_web.jpg", folder: "", images: ["gesture_vientiane_1.png", "gesture_vientiane_2.png", "gesture_vientiane_3.png"], desc: "<h4>🌌 手势万象 (Gesture Vientiane) —— 沉浸式 AI 交互艺术空间</h4><p><strong>项目定位：</strong>基于 MediaPipe 与 Three.js 的实时手势驱动型 3D 粒子交互装置。将东方仙侠意象\"剑心\"与\"文字\"通过手势识别实现数字化重构。</p><strong>🛠 核心功能矩阵</strong><br><ul><li><strong>智感手势交互系统 (AI Interaction)</strong><br>实时追踪： 基于 MediaPipe Hands 实现高精度、低延迟的手势捕获。<br>多维手势指令集：<br>灵粒引导： 单手张开，粒子进入\"灵粒轻舞\"的自由飘动状态。<br>疾风控制： 握拳单手势，触发\"疾风左行\"的粒子流体动力学模拟。<br>意象转化： 双手张开汇聚文字「遇事不决」；双手握拳进阶变换为「可问春风」。<br>终极形态： 再次张开单手，触发\"剑心凝聚\"，粒子精准聚合为带有旋转动画的古风长剑。</li><li><strong>高性能 3D 视觉系统 (Visual Engine)</strong><br>粒子动力学： 基于 Three.js 开发的 3D 粒子系统，实现万级粒子的实时动态演算。<br>多层次场景渲染：<br>地形模拟： 青至蓝渐变的\"山谷粒子山脉\"。<br>流体视觉： 模拟河流质感的\"银丝特效\"。<br>光效增强： 集成 UnrealBloomPass 后期处理，实现粒子发光与溢出的高光质感。</li><li><strong>用户体验与响应式架构</strong><br>引导式 UI： 左侧预设手势步骤指南，实时反馈系统当前状态与摄像头连接情况。<br>沉浸式模式： 支持一键开启全屏，屏蔽干扰，提供极致的数字交互艺术体验。</li></ul><strong>💎 产品核心特点</strong><br><ul><li><strong>技术与文化的深度耦合</strong><br>东方美学叙事： 巧妙融合《剑来》文化元素，将\"书法、古剑、诗意文字\"通过现代 WebGL 技术具象化。<br>流畅的形变算法： 实现了从离散粒子到文字、再到复杂 3D 模型（剑）的平滑过渡效果，视觉衔接无断裂感。</li><li><strong>极致的性能优化</strong><br>硬件加速： 针对现代浏览器优化 GPU 占用，确保在粒子大规模聚散时仍能维持高帧率表现。<br>稳健性设计： 具备完善的依赖加载监控机制与跨平台适配（Netlify 部署优化），保证不同设备下的稳定性。</li><li><strong>直觉化零门槛交互</strong><br>无硬件依赖： 仅需普通摄像头即可实现高维度的 3D 操控。<br>即时反馈闭环： 系统对每一个手势动作均有对应的粒子特效反馈，形成了强烈的交互爽感。</li></ul>" },
+            { id: 4, title: "用药小管家 (CareMed)", type: "web", cover: "medication_manager_app.jpg", folder: "", images: ["medication_manager_1.jpg", "medication_manager_2.jpg"], desc: "<h4>💊 用药小管家 (CareMed)：连接两代人的智慧药箱</h4><p>用药小管家是一款深度聚焦家庭养老场景的移动应用。它不仅仅是一个提醒工具，更是连接子女牵挂与老人健康的数字纽带。通过创新的双角色互联设计，我们让跨时空的健康守护变得触手可及。</p><strong>🌟 产品核心亮点</strong><br><ul><li><strong>双角色互联机制</strong><br>打破传统工具的孤立性，建立\"老人执行、子女监护\"的闭环。子女不仅能看，更能跨远程代为设置，彻底解决老人操作智能设备\"上手难\"的痛点。</li><li><strong>极致适老化交互</strong><br>界面拒绝冗杂。采用温暖橙色系视觉基调，配合超大字体、大面积点击区域，确保视力不佳或手指灵活度受限的老年人也能精准操作，告别\"老花眼\"困扰。</li><li><strong>数字化依从性管理</strong><br>通过周历与统计报表，将零散的服药行为转化为直观的数据，为家庭医生诊断或日常健康复盘提供科学依据。</li></ul><strong>🛠 功能模块详解</strong><br><ul><li><strong>老年人端：化繁为简的顺畅体验</strong><br>今日用药清单： 首页核心区域仅展示当日任务，支持\"一键标记\"，服药状态即刻同步。<br>多重感知提醒： 支持声音、震动多维度触达，并可灵活设置免打扰时段，确保提醒既精准又不打扰休息。<br>直观历史查询： 采用周历形式回顾记录，像翻看纸质日历一样自然，用药漏服情况一目了然。</li><li><strong>子女端：远程无忧的监护中枢</strong><br>远程计划维护： 子女可直接通过手机验证码登录，远程协助父母添加、修改复杂的用药周期与剂量。<br>实时状态同步： 随时查看父母的\"今日进度\"，第一时间掌握用药动态，缓解远程养老的焦虑。<br>健康统计看板： 自动汇总本周用药完成率，用数据量化父母的健康依从性。</li><li><strong>辅助功能：个性化贴心配置</strong><br>无障碍调节： 自由调节字体大小，适配不同老人的阅读偏好。<br>极简登录流程： 抛弃复杂的密码记忆，采用手机号验证码一键直达，降低数字鸿沟。</li></ul><p><strong>设计初衷：</strong> CareMed 始终坚持\"人文关怀\"高于\"功能堆砌\"。我们希望在科技的冰冷外壳下，包裹着对老年生活细节的细腻关察，让每一份药物都能按时下肚，让每一份牵挂都能精准着陆。</p>" }
+        ];
+
+        const initPortfolioConsole = () => {
+            const dock = document.getElementById('cartridge-dock');
+            const consoleScreen = document.getElementById('console-image');
+            const idleScreen = document.getElementById('console-idle');
+            const mainSlot = document.getElementById('main-slot');
+            const ejectBtn = document.getElementById('eject-btn');
+            const holoExt = document.getElementById('holo-ext');
+            const controls = document.getElementById('console-controls');
+            const btnPrev = document.getElementById('btn-prev');
+            const btnNext = document.getElementById('btn-next');
+            const btnDetails = document.getElementById('btn-details');
+
+            let activeCartridge = null;
+            let activeData = null;
+            let currentSlideIndex = 0;
+
+            // Generate Cartridges
+            portfolioData.forEach((data, index) => {
+                const cart = document.createElement('div');
+                cart.className = 'cartridge';
+                cart.dataset.index = index;
+                cart.innerHTML = `
+                    <div class="cartridge-led"></div>
+                    <img src="/${data.cover}" alt="cover" class="cartridge-cover" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MCIgaGVpZ2h0PSI2MCIgZmlsbD0iIzIyMiI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjYwIi8+PC9zdmc+'">
+                    <div class="cartridge-info">
+                        <div class="cartridge-title">${data.title}</div>
+                        <div class="cartridge-type">TYPE: ${data.type.toUpperCase()}</div>
+                    </div>
+                `;
+                dock.appendChild(cart);
+
+                cart.addEventListener('mouseenter', () => {
+                    if(activeCartridge) return;
+                    idleScreen.innerHTML = `<i class="fas fa-satellite-dish" style="color: var(--neon-cyan)"></i><br><span style="color:#fff"></span><br><span style="color:var(--neon-cyan)">[CARTRIDGE DETECTED: ${data.title}]</span>`;
+                });
+                cart.addEventListener('mouseleave', () => {
+                    if(activeCartridge) return;
+                    idleScreen.innerHTML = `<i class="fas fa-microchip"></i><span></span><span style="font-size:1.2rem; opacity:0.7;">[READY] AWAITING CARTRIDGE <span class="blink-cursor">_</span></span>`;
+                });
+
+                cart.addEventListener('click', () => {
+                    if(activeCartridge === cart) return;
+                    if(activeCartridge) {
+                        // 强制中止旧卡带动画并恢复原位
+                        gsap.killTweensOf(activeCartridge);
+                        gsap.to(activeCartridge, { x: 0, y: 0, rotationZ: 0, scale: 1, opacity: 1, duration: 0.3, ease: "power3.out", onComplete: () => {
+                            activeCartridge.classList.remove('playing');
+                        }});
+                        // 重置界面
+                        activeData = null;
+                        consoleScreen.style.display = 'none';
+                        idleScreen.style.display = 'flex';
+                        idleScreen.innerHTML = `<i class="fas fa-microchip"></i><span></span><span style="font-size:1.2rem; opacity:0.7;">[READY] AWAITING CARTRIDGE <span class="blink-cursor">_</span></span>`;
+                        ejectBtn.classList.remove('active');
+                        holoExt.classList.remove('active');
+                        controls.classList.remove('active');
+                        // 移除文字介绍元素
+                        let descElement = document.getElementById('console-desc');
+                        if(descElement) {
+                            descElement.style.display = 'none';
+                        }
+                    }
+
+                    activeCartridge = cart;
+                    cart.classList.add('playing');
+                    
+                    // Visual Insertion Animation - Move to the slot on the bottom right
+                    const slotRect = mainSlot.getBoundingClientRect();
+                    const cartRect = cart.getBoundingClientRect();
+                    
+                    // Calculate the exact position to move the cartridge to the slot
+                    const deltaX = slotRect.left - cartRect.left + (slotRect.width - cartRect.width) / 2;
+                    const deltaY = slotRect.top - cartRect.top + (slotRect.height - cartRect.height) / 2;
+
+                    // Move cartridge to the slot with smooth animation
+                    gsap.to(cart, { 
+                        x: deltaX, 
+                        y: deltaY, 
+                        rotationZ: 0, 
+                        scale: 0.9, 
+                        duration: 0.6, 
+                        ease: "power3.inOut", 
+                        onComplete: () => {
+                            // Slide into slot with final animation
+                            gsap.to(cart, { 
+                                y: deltaY + 15, 
+                                opacity: 0, 
+                                duration: 0.3, 
+                                ease: "power2.in",
+                                onComplete: () => {
+                                    // Create energy beam animation
+                                    const consoleScreenWrapper = document.querySelector('.console-screen-wrapper');
+                                    const energyBeam = document.createElement('div');
+                                    energyBeam.className = 'energy-beam';
+                                    consoleScreenWrapper.appendChild(energyBeam);
+                                    
+                                    // Remove energy beam after animation
+                                    setTimeout(() => {
+                                        energyBeam.remove();
+                                    }, 1000);
+                                    
+                                    startPlayback(data);
+                                }
+                            });
+                        }
+                    });
+                });
+            });
+
+            const startPlayback = (data) => {
+                activeData = data;
+                idleScreen.style.display = 'none';
+                consoleScreen.style.display = 'block';
+                ejectBtn.classList.add('active');
+                holoExt.classList.remove('active'); // ensure details are hidden initially
+                controls.classList.add('active');
+
+                // 强制重置屏幕比例和高度
+                consoleScreen.style.objectFit = 'contain';
+
+                // 统一显示上一页、下一页按钮，隐藏查看详情按钮
+                btnPrev.style.display = 'inline-block';
+                btnNext.style.display = 'inline-block';
+                btnDetails.style.display = 'none';
+                
+                currentSlideIndex = 0;
+                updateSlide(data);
+            };
+
+            const updateSlide = (data) => {
+                consoleScreen.classList.remove('scan-wipe');
+                void consoleScreen.offsetWidth; // trigger reflow
+                
+                // 检查是否需要显示文字介绍（Web类型且已看完所有图片）
+                if(data.type === 'web' && currentSlideIndex >= data.images.length) {
+                    consoleScreen.style.display = 'none';
+                    // 创建文字介绍元素
+                    let descElement = document.getElementById('console-desc');
+                    if(!descElement) {
+                        descElement = document.createElement('div');
+                        descElement.id = 'console-desc';
+                        descElement.style.position = 'absolute';
+                        descElement.style.top = '0';
+                        descElement.style.left = '0';
+                        descElement.style.width = '100%';
+                        descElement.style.height = '100%';
+                        descElement.style.padding = '2rem';
+                        descElement.style.overflowY = 'auto';
+                        descElement.style.color = 'var(--lime-body)';
+                        descElement.style.fontFamily = 'monospace';
+                        descElement.style.fontSize = '0.9rem';
+                        descElement.style.lineHeight = '1.6';
+                        consoleScreen.parentElement.appendChild(descElement);
+                    }
+                    descElement.innerHTML = data.desc;
+                    descElement.style.display = 'block';
+                    descElement.classList.add('scan-wipe');
+                } else {
+                    // 显示图片
+                    let descElement = document.getElementById('console-desc');
+                    if(descElement) {
+                        descElement.style.display = 'none';
+                    }
+                    consoleScreen.style.display = 'block';
+                    // 使用完整路径确保在GitHub Pages上正确加载
+                    consoleScreen.src = `/${data.images[currentSlideIndex % data.images.length]}`;
+                    consoleScreen.onerror = () => { consoleScreen.src = `/${data.cover}`; }; // Fallback
+                    consoleScreen.classList.add('scan-wipe');
+                }
+            };
+
+            // Setup Buttons
+            btnPrev.addEventListener('click', () => {
+                if(activeData) {
+                    if(activeData.type === 'web' && currentSlideIndex > activeData.images.length) {
+                        currentSlideIndex = activeData.images.length - 1;
+                    } else {
+                        currentSlideIndex = (currentSlideIndex - 1 + (activeData.type === 'web' ? activeData.images.length + 1 : activeData.images.length)) % (activeData.type === 'web' ? activeData.images.length + 1 : activeData.images.length);
+                    }
+                    updateSlide(activeData);
+                }
+            });
+
+            btnNext.addEventListener('click', () => {
+                if(activeData) {
+                    currentSlideIndex = (currentSlideIndex + 1) % (activeData.type === 'web' ? activeData.images.length + 1 : activeData.images.length);
+                    updateSlide(activeData);
+                }
+            });
+
+            btnDetails.addEventListener('click', () => {
+                holoExt.classList.toggle('active');
+            });
+
+            const ejectCartridge = () => {
+                if(!activeCartridge) return;
+                activeData = null;
+                consoleScreen.style.display = 'none';
+                idleScreen.style.display = 'flex';
+                idleScreen.innerHTML = `<i class="fas fa-microchip"></i><span></span><span style="font-size:1.2rem; opacity:0.7;">[READY] AWAITING CARTRIDGE <span class="blink-cursor">_</span></span>`;
+                ejectBtn.classList.remove('active');
+                holoExt.classList.remove('active');
+                holoExt.style.display = 'none'; // 确保文字介绍完全消失
+                // 隐藏console-desc元素
+                let descElement = document.getElementById('console-desc');
+                if(descElement) {
+                    descElement.style.display = 'none';
+                }
+                controls.classList.remove('active');
+
+                // 强制中止旧卡带动画并恢复原位
+                gsap.killTweensOf(activeCartridge);
+                gsap.to(activeCartridge, { 
+                    x: 0, 
+                    y: 0, 
+                    rotationZ: 0, 
+                    scale: 1, 
+                    opacity: 1, 
+                    duration: 0.5, 
+                    ease: "power3.out",
+                    onComplete: () => {
+                        activeCartridge.classList.remove('playing');
+                        activeCartridge = null;
+                    }
+                });
+            };
+
+            ejectBtn.addEventListener('click', ejectCartridge);
+            mainSlot.addEventListener('click', ejectCartridge);
+        };
+
+        // ==========================================
+        // 5. GSAP & GLOBAL UI LOGIC
+        // ==========================================
+        const initGSAP = () => {
+            gsap.registerPlugin(ScrollTrigger);
+            // 禁用自动吸附功能，允许自由滚动
+            ScrollTrigger.create({ trigger: "#main-scroll", start: "top top", end: "bottom bottom" });
+
+            gsap.utils.toArray('.glitch-container').forEach(container => {
+                const layer1 = container.querySelector('.layer-1'); const layer2 = container.querySelector('.layer-2'); const laser = container.querySelector('.laser-sweep');
+                const tl = gsap.timeline({ scrollTrigger: { trigger: container, start: "top 80%", toggleActions: "play none none reverse" } });
+                tl.fromTo(layer1, { x: -80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "power4.out" }, 0)
+                  .fromTo(layer2, { x: 80, opacity: 0 }, { x: 0, opacity: 1, duration: 0.4, ease: "power4.out" }, 0)
+                  .to(layer1, { textShadow: "4px 0 var(--glitch-red)", duration: 0.05 }, 0.4)
+                  .to(layer2, { textShadow: "-4px 0 var(--glitch-blue)", duration: 0.05 }, 0.4)
+                  .to([layer1, layer2], { textShadow: "none", duration: 0.05 }, 0.45)
+                  .fromTo(laser, { scaleX: 0, opacity: 1 }, { scaleX: 1, duration: 0.5, ease: "power2.inOut" }, 0.4)
+                  .to(laser, { opacity: 0, duration: 0.2 }, "+=0.1");
+            });
+            ScrollTrigger.refresh();
+        };
+
+        const initTypingAndCopy = () => {
+            const phrases = ["阿里达摩院认证人工智能训练师", "openclaw实践应用", "Vibe Coding全栈开发实践者", "高协作度商务沟通与谈判", "从 0 到 1 跨组织项目统筹者"];
+            const txt = document.getElementById("typed-text"); let pIdx = 0, cIdx = 0, isDel = false;
+            function type() {
+                const p = phrases[pIdx];
+                if(isDel) { txt.textContent = p.substring(0, cIdx-1); cIdx--; } else { txt.textContent = "> " + p.substring(0, cIdx+1); cIdx++; }
+                let delay = isDel ? 30 : 80;
+                if(!isDel && cIdx===p.length) { delay=2000; isDel=true; } else if(isDel && cIdx===0) { isDel=false; pIdx=(pIdx+1)%phrases.length; delay=500; }
+                setTimeout(type, delay);
+            }
+            setTimeout(type, 1000);
+
+            const toast = document.getElementById('toast'); let tOut;
+            document.querySelectorAll('.contact-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    const text = item.getAttribute('data-copy');
+                    navigator.clipboard.writeText(text).then(() => { toast.textContent = `SYSTEM: DATA COPIED`; toast.classList.add('show'); clearTimeout(tOut); tOut = setTimeout(() => toast.classList.remove('show'), 2500); });
+                });
+            });
+        };
+
+        // 液态能量效果
+        const initLiquidName = () => {
+            const liquidName = document.querySelector('.liquid-name');
+            const nameWrapper = document.querySelector('.name-wrapper');
+            
+            if (!liquidName || !nameWrapper) return;
+            
+            // 鼠标移动时的神经纤维效果
+            liquidName.addEventListener('mousemove', (e) => {
+                const rect = liquidName.getBoundingClientRect();
+                const nameRect = nameWrapper.getBoundingClientRect();
+                
+                // 创建神经纤维
+                const fiber = document.createElement('div');
+                fiber.classList.add('neuro-fiber');
+                
+                // 计算纤维的位置和长度
+                const startX = e.clientX - nameRect.left;
+                const startY = e.clientY - nameRect.top;
+                const endX = startX + (Math.random() - 0.5) * 100;
+                const endY = startY + (Math.random() - 0.5) * 100;
+                
+                // 计算纤维的角度和长度
+                const dx = endX - startX;
+                const dy = endY - startY;
+                const length = Math.sqrt(dx * dx + dy * dy);
+                const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+                
+                // 设置纤维的样式
+                fiber.style.left = `${startX}px`;
+                fiber.style.top = `${startY}px`;
+                fiber.style.width = `${length}px`;
+                fiber.style.transform = `rotate(${angle}deg)`;
+                
+                // 添加到nameWrapper
+                nameWrapper.appendChild(fiber);
+                
+                // 动画结束后移除纤维
+                setTimeout(() => {
+                    if (fiber.parentNode) {
+                        fiber.parentNode.removeChild(fiber);
+                    }
+                }, 1000);
+            });
+            
+            // 为每个字符添加随机的液态效果
+            const liquidChars = document.querySelectorAll('.liquid-char');
+            liquidChars.forEach((char, index) => {
+                // 随机延迟启动动画
+                setTimeout(() => {
+                    char.style.animation = `liquidWave ${0.6 + Math.random() * 0.4}s ease-in-out ${index * 0.1}s`;
+                }, Math.random() * 1000);
+            });
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initBackground(); 
+            initMiniFawn();   
+            initTorusRing();  
+            initPollutionLayer();
+            initGlitchProjects();
+            initPortfolioConsole(); // Initialize the new section
+            initGSAP();
+            initTypingAndCopy();
+            initLiquidName(); // Initialize liquid name effect
+        });
+    </script>
+</body>
+</html>
